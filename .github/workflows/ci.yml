@@ -1,0 +1,74 @@
+name: Client Frontend CI & Deployment Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Run Unit Tests & Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://dripprack-backend.onrender.com/api/v1
+          VITE_CLIENT_TYPE: customer
+
+      - name: Validate build artifacts
+        run: |
+          if [ ! -f "dist/index.html" ]; then
+            echo "❌ dist/index.html is missing from build output!"
+            exit 1
+          fi
+          echo "✅ Build artifacts verified successfully in dist/"
+
+  verify-live-deployment:
+    name: Verify Vercel Production Deployment
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Wait for Vercel deployment
+        run: sleep 20
+
+      - name: Poll Live Storefront Endpoint
+        run: |
+          for i in {1..10}; do
+            echo "Attempt $i: Checking https://dripprack-client-frontend.vercel.app..."
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://dripprack-client-frontend.vercel.app || echo "000")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "✅ Live Storefront is healthy and serving HTTP 200!"
+              exit 0
+            fi
+            echo "Status: $STATUS. Retrying in 5s..."
+            sleep 5
+          done
+          echo "❌ Timed out waiting for live storefront response"
+          exit 1
