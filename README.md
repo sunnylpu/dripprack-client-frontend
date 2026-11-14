@@ -1,10 +1,10 @@
 # DripRack Client Storefront
 
-Modern high-fashion editorial e-commerce storefront for **DripRack** inspired by *Estúdio Niksen*, built with React, Vite, Tailwind CSS, and Lenis smooth scrolling.
+Modern high-fashion editorial e-commerce storefront for **DripRack**, built with React, Vite, Tailwind CSS, and Lenis smooth scrolling.
 
 ## Features
 
-- **Estúdio Niksen Editorial Aesthetic**: Minimalist layout, brutalist architectural typography, ambient video hero loops, and atmospheric editorial lookbooks.
+- **DripRack Editorial Aesthetic**: Minimalist layout, brutalist architectural typography, ambient video hero loops, and atmospheric editorial lookbooks.
 - **Dynamic Storefront CMS**: Reads real-time section layout and media configs from the REST API (`/api/v1/sections`).
 - **Interactive Product Catalog**: Multi-variant selector (size/color), dynamic inventory status, measurement charts, model specifications, and "Styled With" outfit recommendations.
 - **Seamless Cart & Checkout**: Slide-out cart drawer, sticky product bar, shipping threshold progress, and hosted Dodo Payments checkout flow.

@@ -95,7 +95,7 @@ export function AccountView() {
             CLIENT PRIVILEGE ACCESS
           </span>
           <h1 className="font-serif text-3xl uppercase tracking-tight font-normal">
-            ESTUDIO ACCOUNT
+            DRIPRACK ACCOUNT
           </h1>
           <p className="text-xs text-niksen-muted">
             Access past acquisitions, tracking dossiers, and saved destinations.
@@ -156,7 +156,7 @@ export function AccountView() {
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="CLIENT@ESTUDIONIKEN.COM"
+              placeholder="CLIENT@DRIPRACK.COM"
               className="w-full bg-niksen-white border border-niksen-border px-3 py-2.5 text-xs rounded-micro focus:border-niksen-black focus:outline-none uppercase"
             />
           </div>

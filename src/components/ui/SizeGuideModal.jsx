@@ -146,7 +146,7 @@ export function SizeGuideModal({ isOpen, onClose, measurementTable, category = '
         {/* Fit Philosophy */}
         <div className="bg-niksen-light p-4 rounded-micro border border-niksen-border text-xxs text-niksen-muted leading-relaxed space-y-1">
           <p className="font-semibold text-niksen-black uppercase tracking-wider">
-            FIT PHILOSOPHY &bull; NIKSEN BOX CUT
+            FIT PHILOSOPHY &bull; DRIPRACK BOX CUT
           </p>
           <p>
             Garments are cut generously with dropped shoulders and a boxy torso. Choose your standard size for the intended slouchy silhouette, or size down one size for a more tailored drape.

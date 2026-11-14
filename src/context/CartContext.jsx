@@ -36,7 +36,7 @@ export function CartProvider({ children }) {
     try {
       const res = await api.cart.addItem(productId, quantity);
       setCart(res?.data || null);
-      openDrawer(); // Estudio Niksen slide-over interaction
+      openDrawer(); // DripRack slide-over interaction
       return res?.data;
     } finally {
       setIsUpdating(false);

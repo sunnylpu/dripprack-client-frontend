@@ -63,15 +63,15 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
           </nav>
         </div>
 
-        {/* Center Column: Signature Cursive estúdio niksen® Logo */}
+        {/* Center Column: Signature Cursive dripprack® Logo */}
         <div className="w-1/3 flex justify-center text-center">
           <Link
             to="/"
             className="group flex items-baseline gap-0.5 select-none"
-            aria-label="estúdio niksen home"
+            aria-label="dripprack home"
           >
             <span className="font-logo text-xl md:text-2xl lowercase tracking-tight text-niksen-black group-hover:opacity-75 transition-opacity font-normal">
-              estúdio niksen
+              dripprack
             </span>
             <span className="text-[9px] font-sans font-normal text-niksen-black relative -top-2">
               ®
@@ -126,7 +126,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
           <div className="relative z-10 w-4/5 max-w-sm bg-niksen-white h-full flex flex-col p-6 shadow-xl animate-in slide-in-from-left duration-250">
             <div className="flex items-center justify-between pb-4 border-b border-niksen-border">
               <span className="font-logo text-2xl lowercase tracking-tight">
-                estúdio niksen®
+                dripprack®
               </span>
               <button
                 onClick={closeMobileMenu}

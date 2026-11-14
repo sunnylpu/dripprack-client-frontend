@@ -38,7 +38,7 @@ export function Footer() {
             <ul className="space-y-1.5 uppercase font-medium">
               <li>
                 <a
-                  href="https://instagram.com/estudioniksen"
+                  href="https://instagram.com/dripprack"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline"
@@ -48,7 +48,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://tiktok.com/@estudioniksen"
+                  href="https://tiktok.com/@dripprack"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline"
@@ -136,7 +136,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-niksen-muted uppercase tracking-wider">
           <div>
-            &copy; {new Date().getFullYear()} ESTÚDIO NIKSEN. ALL RIGHTS RESERVED.
+            &copy; {new Date().getFullYear()} DRIPRACK. ALL RIGHTS RESERVED.
           </div>
           <div>
             ARCHIVE &bull; MONTRÉAL &bull; SEOUL

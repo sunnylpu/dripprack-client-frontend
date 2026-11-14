@@ -101,7 +101,7 @@ export function StaticPageView() {
               We accept returns on all unworn, unwashed garments with original tags intact within 14 days of delivery.
             </p>
             <p>
-              To initiate a return or size exchange, please sign into your client account or contact concierge@estudioniksen.com with your order reference number.
+              To initiate a return or size exchange, please sign into your client account or contact concierge@dripprack.com with your order reference number.
             </p>
           </div>
         </AccordionItem>
@@ -144,7 +144,7 @@ export function StaticPageView() {
         </div>
 
         <a
-          href="mailto:support@estudioniksen.com"
+          href="mailto:support@dripprack.com"
           className="bg-niksen-black text-niksen-white px-6 py-3 text-label tracking-widest hover:bg-niksen-dark transition-colors uppercase rounded-micro inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0"
         >
           <Mail size={14} />

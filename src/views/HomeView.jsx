@@ -198,7 +198,7 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 4. NIKSEN PROJECTS: Full-Width Looping Video Banner */}
+      {/* 4. DRIPRACK PROJECTS: Full-Width Looping Video Banner */}
       {projectsSec?.isActive !== false && (
         <section
           id="home_projects_video"
@@ -221,7 +221,7 @@ export function HomeView() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
               <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
-                {projectsSec?.content?.heading || "Niksen Projects"}
+                {projectsSec?.content?.heading || "DripRack Projects"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
                 {projectsSec?.content?.subheading || "Look back to all of the best projects we've brought to life in the past years."}
@@ -387,18 +387,18 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 8. NIKSEN SELVEDGE DENIM BANNER */}
+      {/* 8. DRIPRACK SELVEDGE DENIM BANNER */}
       {selvedgeDenimSec?.isActive !== false && (
         <section id="home_selvedge_denim" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[45vh] bg-niksen-border overflow-hidden">
           <img
             src={selvedgeDenimSec?.media?.imageUrl || "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=85"}
-            alt="Niksen Selvedge Denim"
+            alt="DripRack Selvedge Denim"
             className="w-full h-full object-cover object-center brightness-[0.85]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
               <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
-                {selvedgeDenimSec?.content?.heading || "Niksen Selvedge Denim"}
+                {selvedgeDenimSec?.content?.heading || "DripRack Selvedge Denim"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
                 {selvedgeDenimSec?.content?.subheading || "Loomed in Kojima, Okayama on heritage shuttle looms from 100% Zimbabwe long-staple cotton."}
@@ -408,7 +408,7 @@ export function HomeView() {
                   to={selvedgeDenimSec?.cta?.link || "/shop?category=bottoms-trousers"}
                   className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
                 >
-                  {selvedgeDenimSec?.cta?.text || "SHOP NIKSEN SELVEDGE DENIM"}
+                  {selvedgeDenimSec?.cta?.text || "SHOP DRIPRACK SELVEDGE DENIM"}
                 </Link>
               </div>
             </div>
@@ -416,7 +416,7 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 9. NIKSEN SOUNDS: Full-Width Studio Video Banner */}
+      {/* 9. DRIPRACK SOUNDS: Full-Width Studio Video Banner */}
       {soundsSec?.isActive !== false && (
         <section id="home_sounds_video" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[50vh] md:min-h-[60vh] bg-niksen-border overflow-hidden">
           <video
@@ -435,7 +435,7 @@ export function HomeView() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
               <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
-                {soundsSec?.content?.heading || "Niksen Sounds"}
+                {soundsSec?.content?.heading || "DripRack Sounds"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
                 {soundsSec?.content?.subheading || "Live music, good people, and great playlists."}
@@ -447,7 +447,7 @@ export function HomeView() {
                   rel="noopener noreferrer"
                   className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
                 >
-                  {soundsSec?.cta?.text || "EXPLORE NIKSEN PLAYLISTS"}
+                  {soundsSec?.cta?.text || "EXPLORE DRIPRACK PLAYLISTS"}
                 </a>
               </div>
             </div>
