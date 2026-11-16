@@ -3,16 +3,82 @@ import { api } from '../lib/apiClient.js';
 
 const StoreContext = createContext(null);
 
+const CACHE_KEY = 'dripprack_store_metadata_v1';
+
+const FALLBACK_CONFIG = {
+  currency: 'USD',
+  shipping: { flatFeeCents: 500, freeShippingThresholdCents: 5000 },
+  announcement: {
+    text: 'All prices include duties and taxes. No surprises at delivery.',
+    link: '/pages/support'
+  },
+  editorial: {
+    tagline: 'The Art of Doing Nothing',
+    subheading: 'Unisex elevated contemporary streetwear and living space essentials engineered between Montreal and Seoul.',
+    spotifyPlaylistUrl: 'https://open.spotify.com'
+  },
+  locations: [
+    {
+      city: 'Montreal',
+      name: 'Atelier & Flagship',
+      address: '420 Rue Saint-Paul Ouest, Montréal, QC H2Y 2A6',
+      hours: 'Mon – Sat: 11:00 – 19:00 | Sun: 12:00 – 17:00'
+    },
+    {
+      city: 'Seoul',
+      name: 'Design Studio & Showroom',
+      address: '24 Hannam-daero 20-gil, Yongsan-gu, Seoul',
+      hours: 'Tue – Sun: 12:00 – 20:00'
+    }
+  ]
+};
+
+const FALLBACK_CATEGORIES = [
+  { _id: 'cat_outerwear', name: 'Outerwear', slug: 'outerwear' },
+  { _id: 'cat_sweaters', name: 'Sweaters & Knitwear', slug: 'sweaters-knitwear' },
+  { _id: 'cat_tops', name: 'Tops & Shirts', slug: 'tops-shirts' },
+  { _id: 'cat_bottoms', name: 'Bottoms & Trousers', slug: 'bottoms-trousers' },
+  { _id: 'cat_accessories', name: 'Accessories & Objects', slug: 'accessories-objects' }
+];
+
+function getInitialStoreState() {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      return {
+        config: parsed.config || FALLBACK_CONFIG,
+        collections: parsed.collections || [],
+        categories: (parsed.categories && parsed.categories.length > 0) ? parsed.categories : FALLBACK_CATEGORIES,
+        sections: parsed.sections || [],
+        hasHydratedFromCache: true
+      };
+    }
+  } catch {
+    // Ignore JSON or localStorage access restrictions
+  }
+  return {
+    config: FALLBACK_CONFIG,
+    collections: [],
+    categories: FALLBACK_CATEGORIES,
+    sections: [],
+    hasHydratedFromCache: false
+  };
+}
+
 export function StoreProvider({ children }) {
-  const [config, setConfig] = useState(null);
-  const [collections, setCollections] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [sections, setSections] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [initialData] = useState(getInitialStoreState);
+  const [config, setConfig] = useState(initialData.config);
+  const [collections, setCollections] = useState(initialData.collections);
+  const [categories, setCategories] = useState(initialData.categories);
+  const [sections, setSections] = useState(initialData.sections);
+  // Never block UI rendering: initial paint is instant (0ms)
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
 
+    // Stale-While-Revalidate: Fetch fresh metadata in background
     Promise.allSettled([
       api.config.get(),
       api.collections.list(),
@@ -21,25 +87,49 @@ export function StoreProvider({ children }) {
     ]).then(([configRes, colRes, catRes, secRes]) => {
       if (!isMounted) return;
 
-      if (configRes.status === 'fulfilled') {
-        setConfig(configRes.value?.data || null);
+      let updatedConfig = config;
+      let updatedCols = collections;
+      let updatedCats = categories;
+      let updatedSecs = sections;
+
+      if (configRes.status === 'fulfilled' && configRes.value?.data) {
+        updatedConfig = configRes.value.data;
+        setConfig(updatedConfig);
       }
       if (colRes.status === 'fulfilled') {
         const colData = colRes.value?.data;
-        const cols = Array.isArray(colData) ? colData : (colData?.collections || colData?.items || []);
-        setCollections(cols);
+        updatedCols = Array.isArray(colData) ? colData : (colData?.collections || colData?.items || []);
+        setCollections(updatedCols);
       }
       if (catRes.status === 'fulfilled') {
         const catData = catRes.value?.data;
         const cats = Array.isArray(catData) ? catData : (catData?.categories || []);
-        setCategories(cats);
+        if (cats.length > 0) {
+          updatedCats = cats;
+          setCategories(updatedCats);
+        }
       }
       if (secRes.status === 'fulfilled') {
         const secData = secRes.value?.data;
-        const secs = Array.isArray(secData) ? secData : (secData?.sections || []);
-        setSections(secs);
+        updatedSecs = Array.isArray(secData) ? secData : (secData?.sections || []);
+        setSections(updatedSecs);
       }
-      setIsLoading(false);
+
+      // Cache updated metadata to localStorage for instant subsequent loads
+      try {
+        localStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({
+            config: updatedConfig,
+            collections: updatedCols,
+            categories: updatedCats,
+            sections: updatedSecs,
+            timestamp: Date.now()
+          })
+        );
+      } catch {
+        // Ignore quota/private mode errors
+      }
     });
 
     return () => {
@@ -59,11 +149,11 @@ export function StoreProvider({ children }) {
         shipping: config?.shipping || { flatFeeCents: 500, freeShippingThresholdCents: 5000 },
         announcement: config?.announcement || {
           text: 'All prices include duties and taxes. No surprises at delivery.',
-          link: '/support'
+          link: '/pages/support'
         },
         editorial: config?.editorial || {
           tagline: 'The Art of Doing Nothing',
-          subheading: 'Elevated contemporary streetwear and living space essentials.',
+          subheading: 'Unisex elevated contemporary streetwear and living space essentials engineered between Montreal and Seoul.',
           spotifyPlaylistUrl: 'https://open.spotify.com'
         },
         locations: config?.locations || [],
@@ -86,4 +176,3 @@ export function useStore() {
   }
   return context;
 }
-

@@ -5,10 +5,26 @@ import { useStore } from '../context/StoreContext.jsx';
 import { ProductCard } from '../components/ui/ProductCard.jsx';
 import { ArrowRight, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 
+const HOME_PRODUCTS_CACHE_KEY = 'dripprack_home_products_v1';
+
+function getInitialHomeProducts() {
+  try {
+    const cached = localStorage.getItem(HOME_PRODUCTS_CACHE_KEY);
+    if (cached) {
+      const items = JSON.parse(cached);
+      if (Array.isArray(items) && items.length > 0) return items;
+    }
+  } catch {
+    // Ignore private browsing or localStorage errors
+  }
+  return [];
+}
+
 export function HomeView() {
   const { getSection } = useStore();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialProducts] = useState(getInitialHomeProducts);
+  const [products, setProducts] = useState(initialProducts);
+  const [loading, setLoading] = useState(initialProducts.length === 0);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   // Newsletter state
@@ -23,10 +39,17 @@ export function HomeView() {
       .then((res) => {
         if (!isMounted) return;
         const items = res?.data?.items || res?.data?.products || [];
-        setProducts(items);
+        if (items.length > 0) {
+          setProducts(items);
+          try {
+            localStorage.setItem(HOME_PRODUCTS_CACHE_KEY, JSON.stringify(items));
+          } catch {
+            // Ignore quota errors
+          }
+        }
       })
       .catch(() => {
-        if (isMounted) setProducts([]);
+        // If error or offline, keep cached products
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -96,6 +119,7 @@ export function HomeView() {
             loop
             muted
             playsInline
+            preload="metadata"
             poster={heroSec?.media?.posterUrl || "https://estudioniksen.com/cdn/shop/files/preview_images/8646ef9c189740bf93c0a2c8d9b42e80.thumbnail.0000000000_small.jpg?v=1794590101"}
             className="w-full h-full object-cover object-center"
           >
@@ -209,6 +233,7 @@ export function HomeView() {
             loop
             muted
             playsInline
+            preload="none"
             poster={projectsSec?.media?.posterUrl || "https://estudioniksen.com/cdn/shop/files/preview_images/b2d6fe38e4dc417da783732b53b81bc9.thumbnail.0000000000_small.jpg?v=1793027093"}
             className="w-full h-full object-cover object-center"
           >
@@ -424,6 +449,8 @@ export function HomeView() {
             loop
             muted
             playsInline
+            preload="none"
+            poster="https://estudioniksen.com/cdn/shop/files/preview_images/8646ef9c189740bf93c0a2c8d9b42e80.thumbnail.0000000000_small.jpg?v=1794590101"
             className="w-full h-full object-cover object-center"
           >
             <source

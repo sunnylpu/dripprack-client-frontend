@@ -1,15 +1,33 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from './components/layout/RootLayout.jsx';
 import { HomeView } from './views/HomeView.jsx';
-import { CatalogView } from './views/CatalogView.jsx';
-import { ProductDetailView } from './views/ProductDetailView.jsx';
-import { ProjectsView } from './views/ProjectsView.jsx';
-import { ProjectDetailView } from './views/ProjectDetailView.jsx';
-import { CartView } from './views/CartView.jsx';
-import { CheckoutView } from './views/CheckoutView.jsx';
-import { AccountView } from './views/AccountView.jsx';
-import { StaticPageView } from './views/StaticPageView.jsx';
+
+// Route-level code-splitting: Lazy load non-homepage views to slash initial bundle size
+const CatalogView = lazy(() => import('./views/CatalogView.jsx').then(m => ({ default: m.CatalogView })));
+const ProductDetailView = lazy(() => import('./views/ProductDetailView.jsx').then(m => ({ default: m.ProductDetailView })));
+const ProjectsView = lazy(() => import('./views/ProjectsView.jsx').then(m => ({ default: m.ProjectsView })));
+const ProjectDetailView = lazy(() => import('./views/ProjectDetailView.jsx').then(m => ({ default: m.ProjectDetailView })));
+const CartView = lazy(() => import('./views/CartView.jsx').then(m => ({ default: m.CartView })));
+const CheckoutView = lazy(() => import('./views/CheckoutView.jsx').then(m => ({ default: m.CheckoutView })));
+const AccountView = lazy(() => import('./views/AccountView.jsx').then(m => ({ default: m.AccountView })));
+const StaticPageView = lazy(() => import('./views/StaticPageView.jsx').then(m => ({ default: m.StaticPageView })));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="w-full min-h-[60vh] flex items-center justify-center">
+      <div className="w-5 h-5 border-2 border-niksen-black border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
+function withSuspense(Component) {
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Component />
+    </Suspense>
+  );
+}
 
 export const router = createBrowserRouter([
   {
@@ -18,43 +36,44 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
+        // Homepage is loaded eagerly for instant 0ms first-contentful paint
         element: <HomeView />
       },
       {
         path: 'shop',
-        element: <CatalogView />
+        element: withSuspense(CatalogView)
       },
       {
         path: 'collections/:slug',
-        element: <CatalogView />
+        element: withSuspense(CatalogView)
       },
       {
         path: 'products/:slug',
-        element: <ProductDetailView />
+        element: withSuspense(ProductDetailView)
       },
       {
         path: 'projects',
-        element: <ProjectsView />
+        element: withSuspense(ProjectsView)
       },
       {
         path: 'projects/:slug',
-        element: <ProjectDetailView />
+        element: withSuspense(ProjectDetailView)
       },
       {
         path: 'cart',
-        element: <CartView />
+        element: withSuspense(CartView)
       },
       {
         path: 'checkout',
-        element: <CheckoutView />
+        element: withSuspense(CheckoutView)
       },
       {
         path: 'account',
-        element: <AccountView />
+        element: withSuspense(AccountView)
       },
       {
         path: 'pages/:page',
-        element: <StaticPageView />
+        element: withSuspense(StaticPageView)
       },
       {
         path: '*',

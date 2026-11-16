@@ -31,13 +31,24 @@ async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
   }
 
+  // Abort controller with timeout protection to prevent hanging connections
+  const controller = new AbortController();
+  const timeoutMs = options.timeout || 12000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   const fetchOptions = {
     ...options,
     headers,
-    credentials: 'include'
+    credentials: 'include',
+    signal: options.signal || controller.signal
   };
 
-  let response = await fetch(url, fetchOptions);
+  let response;
+  try {
+    response = await fetch(url, fetchOptions);
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   // If 401 Unauthorized and not an auth attempt itself, attempt silent refresh
   if (
@@ -111,7 +122,7 @@ export const api = {
       return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
     },
     login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-    refresh: () => request('/auth/refresh', { method: 'POST' }),
+    refresh: () => request('/auth/refresh', { method: 'POST', timeout: 5000 }),
     logout: () => request('/auth/logout', { method: 'POST' }),
     getMe: () => request('/auth/me')
   },
