@@ -61,8 +61,8 @@ jobs:
       - name: Poll Live Storefront Endpoint
         run: |
           for i in {1..10}; do
-            echo "Attempt $i: Checking https://dripprack-client-frontend.vercel.app..."
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://dripprack-client-frontend.vercel.app || echo "000")
+            echo "Attempt $i: Checking https://dripprack-store.vercel.app..."
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://dripprack-store.vercel.app || echo "000")
             if [ "$STATUS" -eq 200 ]; then
               echo "✅ Live Storefront is healthy and serving HTTP 200!"
               exit 0
