@@ -206,7 +206,7 @@ export function CartView() {
 
             <div className="pt-2 border-t border-niksen-border flex items-center gap-2 text-xxs font-mono text-niksen-muted">
               <ShieldCheck size={14} className="text-niksen-black flex-shrink-0" />
-              <span>DUTIES PRE-PAID &bull; 14-DAY ARCHIVE RETURNS</span>
+              <span>FREE SHIPPING ABOVE ₹1,999 &bull; COD AVAILABLE &bull; 7-DAY RETURNS</span>
             </div>
           </div>
         </div>

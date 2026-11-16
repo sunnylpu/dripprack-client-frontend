@@ -4,7 +4,7 @@ import { api } from '../lib/apiClient.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { formatCents } from '../lib/formatters.js';
-import { Check, ShieldCheck, Truck, CreditCard, Banknote, ArrowRight, Loader2, Plus, ArrowLeft } from 'lucide-react';
+import { Check, ShieldCheck, Truck, CreditCard, Banknote, ArrowRight, Loader2, Plus, ArrowLeft, Smartphone, Building2, Wallet, QrCode, Sparkles } from 'lucide-react';
 
 export function CheckoutView() {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
@@ -13,7 +13,8 @@ export function CheckoutView() {
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('cod'); // 'cod' or 'online'
+  const [selectedIndiaPayment, setSelectedIndiaPayment] = useState('upi'); // 'upi', 'cards', 'netbanking', 'wallets', 'cod'
+  const [upiId, setUpiId] = useState('');
   const [quote, setQuote] = useState(null);
   const [loadingQuote, setLoadingQuote] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -139,18 +140,19 @@ export function CheckoutView() {
 
     try {
       const idempotencyKey = crypto.randomUUID();
+      const backendPaymentMethod = selectedIndiaPayment === 'cod' ? 'cod' : 'online';
       const res = await api.orders.create(
         {
           addressId: selectedAddressId,
-          paymentMethod
+          paymentMethod: backendPaymentMethod
         },
         idempotencyKey
       );
 
       const placedOrder = res?.data;
 
-      // Online payment via Dodo Payments Checkout session
-      if (paymentMethod === 'online') {
+      // Online payment via checkout session if not COD
+      if (backendPaymentMethod === 'online') {
         const intentRes = await api.payments.createIntent(placedOrder.orderReference);
         const checkoutUrl = intentRes?.data?.checkoutUrl || intentRes?.checkoutUrl;
         if (checkoutUrl) {
@@ -160,7 +162,19 @@ export function CheckoutView() {
         }
       }
 
-      setOrderComplete(placedOrder);
+      setOrderComplete({
+        ...placedOrder,
+        paymentLabel:
+          selectedIndiaPayment === 'upi'
+            ? 'UPI (GPay / PhonePe / Paytm)'
+            : selectedIndiaPayment === 'cards'
+            ? 'Debit / Credit Card (RuPay / Visa / Mastercard)'
+            : selectedIndiaPayment === 'netbanking'
+            ? 'Net Banking'
+            : selectedIndiaPayment === 'wallets'
+            ? 'Mobile Wallet'
+            : 'Cash on Delivery (COD)'
+      });
       await refreshCart();
     } catch (err) {
       setErrorMsg(err.message || 'Could not place order. Please review your cart.');
@@ -455,63 +469,187 @@ export function CheckoutView() {
             )}
           </div>
 
-          {/* Section 2: Payment Method */}
-          <div className="space-y-6">
-            <div className="border-b border-niksen-border pb-3">
+          {/* Section 2: Indian Payment Method Suite */}
+          <div className="space-y-4">
+            <div className="border-b border-niksen-border pb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider">
                 2. PAYMENT METHOD
               </h2>
+              <span className="text-[10px] font-mono text-emerald-600 font-semibold flex items-center gap-1">
+                <ShieldCheck size={12} />
+                <span>100% SECURE & ENCRYPTED</span>
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              {/* Option 1: UPI (GPay, PhonePe, Paytm) */}
               <label
                 className={`p-4 border rounded-micro cursor-pointer flex items-start gap-3 transition-colors ${
-                  paymentMethod === 'cod'
-                    ? 'border-niksen-black bg-niksen-light'
-                    : 'border-niksen-border hover:border-niksen-muted'
+                  selectedIndiaPayment === 'upi'
+                    ? 'border-niksen-black bg-neutral-50 shadow-2xs'
+                    : 'border-niksen-border hover:border-neutral-400'
                 }`}
               >
                 <input
                   type="radio"
-                  name="paymentMethod"
-                  value="cod"
-                  checked={paymentMethod === 'cod'}
-                  onChange={() => setPaymentMethod('cod')}
+                  name="selectedIndiaPayment"
+                  value="upi"
+                  checked={selectedIndiaPayment === 'upi'}
+                  onChange={() => setSelectedIndiaPayment('upi')}
                   className="mt-1 accent-niksen-black"
                 />
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                    <Banknote size={15} />
-                    <span>CASH ON DELIVERY (COD)</span>
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-niksen-black">
+                      <Smartphone size={15} />
+                      <span>UPI (GPAY, PHONEPE, PAYTM, CRED)</span>
+                    </div>
+                    <span className="text-[9px] font-mono font-semibold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-micro">
+                      MOST POPULAR • 0% FEE
+                    </span>
                   </div>
                   <p className="text-xxs text-niksen-muted">
-                    Pay securely upon doorstep receipt of your parcel.
+                    Instant approval via any UPI app or scan QR code.
+                  </p>
+
+                  {selectedIndiaPayment === 'upi' && (
+                    <div className="pt-2 border-t border-niksen-border/60 flex items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="yourname@okaxis or mobile@upi (optional)"
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        className="w-full bg-white border border-niksen-border px-3 py-1.5 text-xs rounded-micro focus:outline-none focus:border-black font-mono"
+                      />
+                    </div>
+                  )}
+                </div>
+              </label>
+
+              {/* Option 2: Cards (RuPay, Visa, Mastercard, Amex) */}
+              <label
+                className={`p-4 border rounded-micro cursor-pointer flex items-start gap-3 transition-colors ${
+                  selectedIndiaPayment === 'cards'
+                    ? 'border-niksen-black bg-neutral-50 shadow-2xs'
+                    : 'border-niksen-border hover:border-neutral-400'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="selectedIndiaPayment"
+                  value="cards"
+                  checked={selectedIndiaPayment === 'cards'}
+                  onChange={() => setSelectedIndiaPayment('cards')}
+                  className="mt-1 accent-niksen-black"
+                />
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-niksen-black">
+                      <CreditCard size={15} />
+                      <span>CREDIT / DEBIT CARDS</span>
+                    </div>
+                    <span className="text-[9px] font-mono text-neutral-500 uppercase">
+                      RUPAY • VISA • MC • AMEX
+                    </span>
+                  </div>
+                  <p className="text-xxs text-niksen-muted">
+                    Domestic Indian and international cards with 3D Secure 2.0 OTP authentication.
                   </p>
                 </div>
               </label>
 
+              {/* Option 3: Net Banking */}
               <label
                 className={`p-4 border rounded-micro cursor-pointer flex items-start gap-3 transition-colors ${
-                  paymentMethod === 'online'
-                    ? 'border-niksen-black bg-niksen-light'
-                    : 'border-niksen-border hover:border-niksen-muted'
+                  selectedIndiaPayment === 'netbanking'
+                    ? 'border-niksen-black bg-neutral-50 shadow-2xs'
+                    : 'border-niksen-border hover:border-neutral-400'
                 }`}
               >
                 <input
                   type="radio"
-                  name="paymentMethod"
-                  value="online"
-                  checked={paymentMethod === 'online'}
-                  onChange={() => setPaymentMethod('online')}
+                  name="selectedIndiaPayment"
+                  value="netbanking"
+                  checked={selectedIndiaPayment === 'netbanking'}
+                  onChange={() => setSelectedIndiaPayment('netbanking')}
                   className="mt-1 accent-niksen-black"
                 />
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                    <CreditCard size={15} />
-                    <span>DODO PAYMENTS (CARDS / APPLE PAY)</span>
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-niksen-black">
+                      <Building2 size={15} />
+                      <span>NET BANKING</span>
+                    </div>
+                    <span className="text-[9px] font-mono text-neutral-500 uppercase">
+                      50+ INDIAN BANKS
+                    </span>
                   </div>
                   <p className="text-xxs text-niksen-muted">
-                    Secure encrypted checkout via Dodo Payments. Cards, Apple Pay, Google Pay.
+                    HDFC, ICICI, SBI, Axis, Kotak, PNB & all scheduled commercial banks.
+                  </p>
+                </div>
+              </label>
+
+              {/* Option 4: Mobile Wallets */}
+              <label
+                className={`p-4 border rounded-micro cursor-pointer flex items-start gap-3 transition-colors ${
+                  selectedIndiaPayment === 'wallets'
+                    ? 'border-niksen-black bg-neutral-50 shadow-2xs'
+                    : 'border-niksen-border hover:border-neutral-400'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="selectedIndiaPayment"
+                  value="wallets"
+                  checked={selectedIndiaPayment === 'wallets'}
+                  onChange={() => setSelectedIndiaPayment('wallets')}
+                  className="mt-1 accent-niksen-black"
+                />
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-niksen-black">
+                      <Wallet size={15} />
+                      <span>WALLETS</span>
+                    </div>
+                    <span className="text-[9px] font-mono text-neutral-500 uppercase">
+                      PAYTM • PHONEPE • AMAZON PAY
+                    </span>
+                  </div>
+                  <p className="text-xxs text-niksen-muted">
+                    Pay directly from your linked mobile wallet balance.
+                  </p>
+                </div>
+              </label>
+
+              {/* Option 5: Cash on Delivery (COD) */}
+              <label
+                className={`p-4 border rounded-micro cursor-pointer flex items-start gap-3 transition-colors ${
+                  selectedIndiaPayment === 'cod'
+                    ? 'border-niksen-black bg-neutral-50 shadow-2xs'
+                    : 'border-niksen-border hover:border-neutral-400'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="selectedIndiaPayment"
+                  value="cod"
+                  checked={selectedIndiaPayment === 'cod'}
+                  onChange={() => setSelectedIndiaPayment('cod')}
+                  className="mt-1 accent-niksen-black"
+                />
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-niksen-black">
+                      <Banknote size={15} />
+                      <span>CASH ON DELIVERY (COD)</span>
+                    </div>
+                    <span className="text-[9px] font-mono font-semibold bg-neutral-200 text-neutral-800 px-1.5 py-0.5 rounded-micro">
+                      PAY AT DOORSTEP
+                    </span>
+                  </div>
+                  <p className="text-xxs text-niksen-muted">
+                    Pay securely in cash or UPI scan when your parcel arrives. Available across India.
                   </p>
                 </div>
               </label>
@@ -524,6 +662,14 @@ export function CheckoutView() {
           <h2 className="text-xs font-semibold uppercase tracking-wider pb-3 border-b border-niksen-border">
             ACQUISITION DOSSIER ({items.length} SILHOUETTES)
           </h2>
+
+          {/* India Free Shipping & COD Trust Banner */}
+          <div className="bg-white p-3 rounded-micro border border-niksen-border flex items-center gap-2.5 text-[11px] font-mono select-none">
+            <Truck size={14} className="text-[#f00f00] flex-shrink-0" />
+            <span className="text-niksen-black">
+              FREE ALL-INDIA EXPRESS DELIVERY APPLIED (ORDERS &gt; ₹1,999)
+            </span>
+          </div>
 
           {/* Quick list of items */}
           <div className="divide-y divide-niksen-border max-h-60 overflow-y-auto pr-1">

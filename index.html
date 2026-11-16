@@ -5,19 +5,45 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DRIPRACK — Contemporary Streetwear &amp; Living Space</title>
+    <meta name="description" content="DRIPRACK — Contemporary high-contrast streetwear. Engineered between Montreal and Seoul. Cash on Delivery and Free Express Shipping above ₹1,999 across India." />
+    <meta property="og:title" content="DRIPRACK — Contemporary Streetwear &amp; Living Space" />
+    <meta property="og:description" content="Contemporary high-contrast streetwear with Cash on Delivery and Free Shipping above ₹1,999." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://dripprack-store.vercel.app" />
+
     <!-- DNS prefetch & Preconnect to Backend API to eliminate handshake latency -->
     <link rel="dns-prefetch" href="https://dripprack-backend.onrender.com" />
     <link rel="preconnect" href="https://dripprack-backend.onrender.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Reenie+Beanie&family=Caveat:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Reenie+Beanie&family=Caveat:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      /* Baseline styles to prevent FOUC / raw browser defaults on mobile networks */
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background-color: #faf9f5;
+        color: #111111;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img, video {
+        max-width: 100%;
+        display: block;
+      }
+    </style>
   </head>
   <body class="bg-niksen-white text-niksen-black font-sans antialiased selection:bg-niksen-black selection:text-niksen-white">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-

@@ -91,8 +91,8 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
           </button>
 
           {/* Region / Currency */}
-          <span className="hidden lg:flex items-center gap-0.5 text-niksen-muted select-none">
-            <span>EN</span>
+          <span className="hidden lg:flex items-center gap-0.5 text-niksen-muted select-none font-mono">
+            <span>IN (₹)</span>
             <ChevronDown size={10} />
           </span>
 
@@ -148,39 +148,46 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
                 </Link>
                 <div className="pl-3 pt-1 space-y-2 text-[11px] text-niksen-muted">
                   <Link
-                    to="/shop?category=outerwear"
+                    to="/collections/jackets"
                     onClick={closeMobileMenu}
                     className="block hover:text-niksen-black"
                   >
-                    OUTERWEAR
+                    JACKETS
                   </Link>
                   <Link
-                    to="/shop?category=sweaters-knitwear"
+                    to="/collections/hoodies"
                     onClick={closeMobileMenu}
                     className="block hover:text-niksen-black"
                   >
-                    SWEATERS &amp; KNITWEAR
+                    HOODIES
                   </Link>
                   <Link
-                    to="/shop?category=tops-shirts"
+                    to="/collections/shirts"
                     onClick={closeMobileMenu}
                     className="block hover:text-niksen-black"
                   >
-                    TOPS &amp; SHIRTS
+                    SHIRTS
                   </Link>
                   <Link
-                    to="/shop?category=bottoms-trousers"
+                    to="/collections/t-shirts"
                     onClick={closeMobileMenu}
                     className="block hover:text-niksen-black"
                   >
-                    BOTTOMS &amp; TROUSERS
+                    T-SHIRTS
                   </Link>
                   <Link
-                    to="/shop?category=accessories-objects"
+                    to="/collections/pants"
                     onClick={closeMobileMenu}
                     className="block hover:text-niksen-black"
                   >
-                    ACCESSORIES &amp; OBJECTS
+                    PANTS
+                  </Link>
+                  <Link
+                    to="/collections/sweatshirts"
+                    onClick={closeMobileMenu}
+                    className="block hover:text-niksen-black"
+                  >
+                    SWEATSHIRTS
                   </Link>
                 </div>
               </div>
@@ -216,8 +223,8 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
               >
                 {isAuthenticated ? 'ACCOUNT DASHBOARD' : 'SIGN IN / REGISTER'}
               </Link>
-              <div className="text-[10px] text-niksen-muted">
-                CURRENCY: USD ($) &bull; ALL DUTIES &amp; TAXES INCLUDED
+              <div className="text-[10px] text-niksen-muted font-mono">
+                CURRENCY: INR (₹) &bull; ALL DUTIES &amp; TAXES INCLUDED
               </div>
             </div>
           </div>

@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/apiClient.js';
 import { useStore } from '../context/StoreContext.jsx';
 import { ProductCard } from '../components/ui/ProductCard.jsx';
-import { ArrowRight, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { CompactProductCard } from '../components/ui/CompactProductCard.jsx';
+import { CategoryGrid } from '../components/ui/CategoryGrid.jsx';
+import { CollabsSection } from '../components/ui/CollabsSection.jsx';
+import { InstagramWall } from '../components/ui/InstagramWall.jsx';
+import { MarqueeTicker } from '../components/ui/MarqueeTicker.jsx';
+import { TrustBadgesBar } from '../components/ui/TrustBadgesBar.jsx';
+import { ArrowRight, ChevronLeft, ChevronRight, Check, Sparkles, MessageSquare, Tag } from 'lucide-react';
 
 const HOME_PRODUCTS_CACHE_KEY = 'dripprack_home_products_v1';
 
@@ -25,17 +31,17 @@ export function HomeView() {
   const [initialProducts] = useState(getInitialHomeProducts);
   const [products, setProducts] = useState(initialProducts);
   const [loading, setLoading] = useState(initialProducts.length === 0);
-  const [carouselIndex, setCarouselIndex] = useState(0);
 
   // Newsletter state
   const [subscribed, setSubscribed] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [newsletterForm, setNewsletterForm] = useState({ firstName: '', lastName: '', email: '' });
 
   const carouselRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
-    api.products.list({ limit: 20, sortBy: 'createdAt:desc' })
+    api.products.list({ limit: 24, sortBy: 'createdAt:desc' })
       .then((res) => {
         if (!isMounted) return;
         const items = res?.data?.items || res?.data?.products || [];
@@ -49,7 +55,7 @@ export function HomeView() {
         }
       })
       .catch(() => {
-        // If error or offline, keep cached products
+        // Fallback gracefully on cached products
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -62,7 +68,7 @@ export function HomeView() {
 
   const handleCarouselScroll = (direction) => {
     if (!carouselRef.current) return;
-    const scrollAmount = 320;
+    const scrollAmount = 280;
     if (direction === 'left') {
       carouselRef.current.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
     } else {
@@ -76,43 +82,43 @@ export function HomeView() {
     setSubscribed(true);
   };
 
-  // Section lookups from dynamic CMS
+  const handleCopyCode = () => {
+    navigator.clipboard?.writeText('DRIP10');
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2500);
+  };
+
+  // Section lookups from CMS
   const heroSec = getSection('home_hero_video');
-  const newArrivalsSec = getSection('home_new_arrivals');
   const umaLookSec = getSection('home_shop_look_uma');
   const projectsSec = getSection('home_projects_video');
   const backInStockSec = getSection('home_back_in_stock');
   const leanaLookSec = getSection('home_shop_look_leana');
-  const categoryGridSec = getSection('home_category_grid_3col');
   const selvedgeDenimSec = getSection('home_selvedge_denim');
   const soundsSec = getSection('home_sounds_video');
   const newsletterSec = getSection('home_newsletter');
 
-  // Slice product sets with dynamic fallback
-  const newArrivals = (newArrivalsSec?.curation?.products?.length)
-    ? newArrivalsSec.curation.products
-    : products.slice(0, 8);
-
+  // Product splits
   const umaLookProducts = (umaLookSec?.curation?.products?.length)
     ? umaLookSec.curation.products
     : products.slice(0, 4);
 
   const restockProducts = (backInStockSec?.curation?.products?.length)
     ? backInStockSec.curation.products
-    : products.slice(4, 12);
+    : products.slice(2, 12);
 
   const leanaLookProducts = (leanaLookSec?.curation?.products?.length)
     ? leanaLookSec.curation.products
-    : products.slice(2, 6);
+    : products.slice(1, 5);
 
   return (
     <div className="space-y-16 md:space-y-24 pb-16">
       
-      {/* 1. HERO SECTION: Ambient Looping Video with Bottom-Left Typography */}
+      {/* 1. HERO SECTION: Streetwear Video Hero with Dual CTAs */}
       {heroSec?.isActive !== false && (
         <section
           id="home_hero_video"
-          className="relative w-full aspect-[16/10] md:aspect-[2.1/1] min-h-[70vh] md:min-h-[82vh] bg-niksen-border overflow-hidden"
+          className="relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[2.1/1] min-h-[75vh] md:min-h-[85vh] bg-neutral-950 overflow-hidden"
         >
           <video
             autoPlay
@@ -121,7 +127,7 @@ export function HomeView() {
             playsInline
             preload="metadata"
             poster={heroSec?.media?.posterUrl || "https://estudioniksen.com/cdn/shop/files/preview_images/8646ef9c189740bf93c0a2c8d9b42e80.thumbnail.0000000000_small.jpg?v=1794590101"}
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center filter brightness-[0.88]"
           >
             <source
               src={heroSec?.media?.videoUrl || "https://estudioniksen.com/cdn/shop/videos/c/vp/8646ef9c189740bf93c0a2c8d9b42e80/8646ef9c189740bf93c0a2c8d9b42e80.HD-1080p-7.2Mbps-101245130.mp4?v=0"}
@@ -130,65 +136,55 @@ export function HomeView() {
           </video>
 
           {/* Bottom Left Content Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 flex flex-col justify-end p-6 md:p-12 text-white">
-            <div className="max-w-xl space-y-3">
-              <h1 className="font-sans text-4xl sm:text-5xl md:text-6xl tracking-[-0.035em] font-normal leading-none text-white">
-                {heroSec?.content?.heading || "Fall Winter '26"}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10 flex flex-col justify-end p-6 md:p-12 text-white">
+            <div className="max-w-xl space-y-4">
+              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-micro border border-white/15">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] font-mono tracking-widest uppercase text-white/90">
+                  NEW SEASON 2026 // DROP 02 LIVE
+                </span>
+              </div>
+
+              <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight font-bold uppercase leading-[0.92] text-white">
+                {heroSec?.content?.heading || "DripRack"}
               </h1>
-              <p className="text-xs md:text-sm font-sans font-light tracking-normal text-white/90">
-                {heroSec?.content?.subheading || "Drop 2 is now available."}
+
+              <p className="text-xs sm:text-sm font-sans font-light tracking-normal text-white/90 max-w-md leading-relaxed">
+                {heroSec?.content?.subheading || "Contemporary high-contrast streetwear. Heavyweight fleece, raw Japanese denim & tactical silhouettes."}
               </p>
-              <div className="pt-2">
+
+              {/* Dual Streetwear CTAs */}
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   to={heroSec?.cta?.link || "/shop"}
-                  className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
+                  className="bg-white text-black text-xs font-semibold tracking-wider uppercase px-5 py-3 rounded-micro inline-flex items-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg"
                 >
-                  {heroSec?.cta?.text || "SHOP ALL NEW ARRIVALS"}
+                  <span>SHOP THE DROP</span>
+                  <ArrowRight size={14} />
                 </Link>
+
+                <a
+                  href="#collabs"
+                  className="bg-black/60 backdrop-blur-sm text-white border border-white/25 text-xs font-semibold tracking-wider uppercase px-5 py-3 rounded-micro inline-flex items-center gap-2 hover:bg-white hover:text-black transition-colors"
+                >
+                  <span>EXPLORE COLLABS</span>
+                </a>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 2. NEW ARRIVALS: Header Bar + Dense Multi-Column Grid */}
-      {newArrivalsSec?.isActive !== false && (
-        <section id="home_new_arrivals" className="w-full px-4 md:px-6">
-          {/* Section Header */}
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-niksen-border">
-            <h2 className="text-sm font-semibold tracking-normal uppercase text-niksen-black">
-              {newArrivalsSec?.content?.heading || "NEW ARRIVALS"}
-            </h2>
-            <Link
-              to={newArrivalsSec?.cta?.link || "/shop"}
-              className="bg-black text-white text-[11px] font-medium tracking-normal uppercase px-3 py-1.5 rounded-micro hover:bg-neutral-800 transition-colors"
-            >
-              {newArrivalsSec?.cta?.text || "SHOP NEW ARRIVALS"}
-            </Link>
-          </div>
+      {/* 2. INDIA TRUST BADGES STRIP */}
+      <TrustBadgesBar />
 
-          {/* 8-Column Responsive Product Grid */}
-          {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="animate-pulse space-y-2">
-                  <div className="aspect-portrait bg-niksen-border rounded-micro" />
-                  <div className="h-2.5 bg-niksen-border w-3/4" />
-                  <div className="h-2 bg-niksen-border w-1/2" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-              {newArrivals.map((prod) => (
-                <ProductCard key={prod._id} product={prod} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      {/* 3. INFINITE MARQUEE TICKER STRIP */}
+      <MarqueeTicker />
 
-      {/* 3. SHOP THE LOOK (UMA): 50/50 Split (2x2 Product Grid + Editorial Photo) */}
+      {/* 4. TASK 1: SHOP BY CATEGORIES (Replaces "New Arrivals" in this prime position) */}
+      <CategoryGrid />
+
+      {/* 5. SHOP THE LOOK (UMA): 50/50 Split Editorial */}
       {umaLookSec?.isActive !== false && (
         <section id="home_shop_look_uma" className="w-full px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -196,7 +192,7 @@ export function HomeView() {
             <div className="lg:col-span-6 flex flex-col justify-between">
               <div className="grid grid-cols-2 gap-3">
                 {umaLookProducts.map((p) => (
-                  <ProductCard key={p._id} product={p} />
+                  <ProductCard key={p._id || p.id} product={p} />
                 ))}
               </div>
               <div className="pt-4 text-xs font-sans text-niksen-dark space-y-0.5">
@@ -204,7 +200,7 @@ export function HomeView() {
                   {umaLookSec?.content?.heading || "SHOP THE LOOK"}
                 </p>
                 <p className="text-[11px] text-niksen-muted">
-                  {umaLookSec?.curation?.modelSpecs || umaLookSec?.content?.subheading || "Uma is 5'5\" and is wearing size 1 for all tops and size 1 for bottoms."}
+                  {umaLookSec?.curation?.modelSpecs || umaLookSec?.content?.subheading || "Uma is 5'5\" and wears size 1 for outerwear and bottoms."}
                 </p>
               </div>
             </div>
@@ -222,7 +218,10 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 4. DRIPRACK PROJECTS: Full-Width Looping Video Banner */}
+      {/* 6. TASK 5: COLLABS SECTION (Featured Split Collab + Drop Timer + Past Archive) */}
+      <CollabsSection />
+
+      {/* 7. DRIPRACK PROJECTS: Full-Width Looping Video Banner */}
       {projectsSec?.isActive !== false && (
         <section
           id="home_projects_video"
@@ -243,18 +242,21 @@ export function HomeView() {
             />
           </video>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
-              <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-white/80">
+                ARCHIVAL CAMPAIGNS
+              </span>
+              <h2 className="font-display text-3xl md:text-5xl tracking-tight font-bold uppercase leading-none text-white">
                 {projectsSec?.content?.heading || "DripRack Projects"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
-                {projectsSec?.content?.subheading || "Look back to all of the best projects we've brought to life in the past years."}
+                {projectsSec?.content?.subheading || "Look back to all of the underground capsules and art directions brought to life."}
               </p>
               <div className="pt-2">
                 <Link
                   to={projectsSec?.cta?.link || "/projects"}
-                  className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
+                  className="bg-white text-black text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
                 >
                   {projectsSec?.cta?.text || "EXPLORE PROJECTS"}
                 </Link>
@@ -264,25 +266,38 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 5. BACK IN STOCK: Header Bar + Controls + Horizontal Carousel */}
+      {/* 8. TASK 2: BACK IN STOCK (Images Resized to 40% in Tight 5-Column Grid) */}
       {backInStockSec?.isActive !== false && (
         <section id="home_back_in_stock" className="w-full px-4 md:px-6">
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-niksen-border">
+          {/* Section Header Bar */}
+          <div className="flex items-center justify-between pb-4 mb-6 border-b border-niksen-border">
             <div className="flex items-center gap-4">
-              <h2 className="text-sm font-semibold tracking-normal uppercase text-niksen-black">
-                {backInStockSec?.content?.heading || "BACK IN STOCK"}
-              </h2>
-              <div className="flex items-center gap-1">
+              <div>
+                <span className="text-[10px] font-mono tracking-widest uppercase text-niksen-muted block mb-1">
+                  HOT SILHOUETTES RETURNED
+                </span>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-lg sm:text-xl md:text-2xl font-bold tracking-tight uppercase text-niksen-black">
+                    {backInStockSec?.content?.heading || "BACK IN STOCK"}
+                  </h2>
+                  <span className="bg-neutral-900 text-white text-[9px] font-mono uppercase px-2 py-0.5 rounded-micro">
+                    LIMITED
+                  </span>
+                </div>
+              </div>
+
+              {/* Scroll Controls */}
+              <div className="hidden sm:flex items-center gap-1 pl-4 border-l border-niksen-border">
                 <button
                   onClick={() => handleCarouselScroll('left')}
-                  className="p-1 border border-niksen-border rounded-micro hover:bg-neutral-100 transition-colors"
+                  className="p-1.5 border border-niksen-border rounded-micro hover:bg-neutral-100 transition-colors"
                   aria-label="Previous restocks"
                 >
                   <ChevronLeft size={14} />
                 </button>
                 <button
                   onClick={() => handleCarouselScroll('right')}
-                  className="p-1 border border-niksen-border rounded-micro hover:bg-neutral-100 transition-colors"
+                  className="p-1.5 border border-niksen-border rounded-micro hover:bg-neutral-100 transition-colors"
                   aria-label="Next restocks"
                 >
                   <ChevronRight size={14} />
@@ -292,27 +307,26 @@ export function HomeView() {
 
             <Link
               to={backInStockSec?.cta?.link || "/shop"}
-              className="bg-black text-white text-[11px] font-medium tracking-normal uppercase px-3 py-1.5 rounded-micro hover:bg-neutral-800 transition-colors"
+              className="group inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase text-niksen-black hover:opacity-60 transition-opacity"
             >
-              {backInStockSec?.cta?.text || "SHOP NEW RESTOCKS"}
+              <span>VIEW ALL RESTOCKS</span>
+              <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
-          {/* Horizontal Carousel Track */}
+          {/* 40% Scale Tight Grid (5 columns on desktop, 4 on tablet, 2 on mobile) */}
           <div
             ref={carouselRef}
-            className="flex gap-4 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory"
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4"
           >
-            {restockProducts.map((p) => (
-              <div key={p._id} className="min-w-[220px] sm:min-w-[260px] md:min-w-[280px] snap-start flex-shrink-0">
-                <ProductCard product={p} />
-              </div>
+            {restockProducts.slice(0, 10).map((p) => (
+              <CompactProductCard key={p._id || p.id} product={{ ...p, isRestock: true }} />
             ))}
           </div>
         </section>
       )}
 
-      {/* 6. SHOP THE LOOK (LÉANA - ALTERNATING MIRROR LAYOUT) */}
+      {/* 9. SHOP THE LOOK (LÉANA - ALTERNATING MIRROR LAYOUT) */}
       {leanaLookSec?.isActive !== false && (
         <section id="home_shop_look_leana" className="w-full px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -330,7 +344,7 @@ export function HomeView() {
             <div className="lg:col-span-6 flex flex-col justify-between order-1 lg:order-2">
               <div className="grid grid-cols-2 gap-3">
                 {leanaLookProducts.map((p) => (
-                  <ProductCard key={p._id} product={p} />
+                  <ProductCard key={p._id || p.id} product={p} />
                 ))}
               </div>
               <div className="pt-4 flex items-center justify-between">
@@ -354,75 +368,24 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 7. 3-COLUMN CATEGORY BANNER GRID */}
-      {categoryGridSec?.isActive !== false && (
-        <section id="home_category_grid_3col" className="w-full px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Banner 1: Outerwear */}
-            <div className="relative aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro group">
-              <img
-                src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1000&q=85"
-                alt="Outerwear Category"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-6">
-                <Link
-                  to="/shop?category=outerwear"
-                  className="bg-black text-white text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro hover:bg-neutral-800 transition-colors"
-                >
-                  SHOP OUTERWEAR
-                </Link>
-              </div>
-            </div>
+      {/* 10. TASK 4: THE INSTAGRAM WALL (9:16 Reels + Reviews + Lightbox Modal) */}
+      <InstagramWall />
 
-            {/* Banner 2: Knits */}
-            <div className="relative aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro group">
-              <img
-                src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=1000&q=85"
-                alt="Knitwear Category"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-6">
-                <Link
-                  to="/shop?category=sweaters-knitwear"
-                  className="bg-black text-white text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro hover:bg-neutral-800 transition-colors"
-                >
-                  SHOP KNITS
-                </Link>
-              </div>
-            </div>
-
-            {/* Banner 3: Bottoms */}
-            <div className="relative aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro group">
-              <img
-                src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85"
-                alt="Bottoms Category"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-6">
-                <Link
-                  to="/shop?category=bottoms-trousers"
-                  className="bg-black text-white text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro hover:bg-neutral-800 transition-colors"
-                >
-                  SHOP BOTTOMS
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 8. DRIPRACK SELVEDGE DENIM BANNER */}
+      {/* 11. DRIPRACK SELVEDGE DENIM BANNER */}
       {selvedgeDenimSec?.isActive !== false && (
-        <section id="home_selvedge_denim" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[45vh] bg-niksen-border overflow-hidden">
+        <section id="home_selvedge_denim" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[45vh] bg-neutral-900 overflow-hidden">
           <img
             src={selvedgeDenimSec?.media?.imageUrl || "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=85"}
             alt="DripRack Selvedge Denim"
-            className="w-full h-full object-cover object-center brightness-[0.85]"
+            className="w-full h-full object-cover object-center brightness-[0.78]"
+            loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
-              <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-white/80">
+                14OZ HERITAGE WEAVE
+              </span>
+              <h2 className="font-display text-3xl md:text-5xl tracking-tight font-bold uppercase leading-none text-white">
                 {selvedgeDenimSec?.content?.heading || "DripRack Selvedge Denim"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
@@ -430,10 +393,10 @@ export function HomeView() {
               </p>
               <div className="pt-2">
                 <Link
-                  to={selvedgeDenimSec?.cta?.link || "/shop?category=bottoms-trousers"}
-                  className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
+                  to={selvedgeDenimSec?.cta?.link || "/collections/pants"}
+                  className="bg-white text-black text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
                 >
-                  {selvedgeDenimSec?.cta?.text || "SHOP DRIPRACK SELVEDGE DENIM"}
+                  {selvedgeDenimSec?.cta?.text || "SHOP SELVEDGE DENIM"}
                 </Link>
               </div>
             </div>
@@ -441,7 +404,7 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 9. DRIPRACK SOUNDS: Full-Width Studio Video Banner */}
+      {/* 12. DRIPRACK SOUNDS: Full-Width Studio Video Banner */}
       {soundsSec?.isActive !== false && (
         <section id="home_sounds_video" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[50vh] md:min-h-[60vh] bg-niksen-border overflow-hidden">
           <video
@@ -459,22 +422,25 @@ export function HomeView() {
             />
           </video>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
-              <h2 className="font-sans text-3xl md:text-5xl tracking-[-0.035em] font-normal leading-none text-white">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-white/80">
+                DRIPRACK RADIO // 024
+              </span>
+              <h2 className="font-display text-3xl md:text-5xl tracking-tight font-bold uppercase leading-none text-white">
                 {soundsSec?.content?.heading || "DripRack Sounds"}
               </h2>
               <p className="text-xs md:text-sm font-sans font-light text-white/90">
-                {soundsSec?.content?.subheading || "Live music, good people, and great playlists."}
+                {soundsSec?.content?.subheading || "Late night Montreal lo-fi, Tokyo underground trap, and Seoul ambient beats."}
               </p>
               <div className="pt-2">
                 <a
                   href={soundsSec?.cta?.link || "https://open.spotify.com"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white text-black text-[11px] font-medium tracking-normal uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
+                  className="bg-white text-black text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
                 >
-                  {soundsSec?.cta?.text || "EXPLORE DRIPRACK PLAYLISTS"}
+                  {soundsSec?.cta?.text || "EXPLORE PLAYLISTS"}
                 </a>
               </div>
             </div>
@@ -482,17 +448,17 @@ export function HomeView() {
         </section>
       )}
 
-      {/* 10. JOIN THE FAMILY: Minimalist White Newsletter Section */}
+      {/* 13. TASK 6: JOIN THE VIP CLUB (Discount Offer + WhatsApp Community) */}
       {newsletterSec?.isActive !== false && (
-        <section id="home_newsletter" className="w-full px-4 md:px-6 py-12 border-t border-niksen-border bg-niksen-white">
-          <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12 md:gap-16">
-            {/* Left: Walking Character Doodle Graphic */}
-            <div className="w-36 md:w-48 flex-shrink-0 flex items-center justify-center">
+        <section id="home_newsletter" className="w-full px-4 md:px-6 py-14 border-t border-niksen-border bg-niksen-white">
+          <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-14">
+            {/* Left: Streetwear Character Graphic */}
+            <div className="w-32 md:w-44 flex-shrink-0 flex items-center justify-center">
               <svg
                 viewBox="0 0 100 120"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="w-full h-auto text-niksen-black"
@@ -506,23 +472,40 @@ export function HomeView() {
               </svg>
             </div>
 
-            {/* Right: Newsletter Input Form */}
-            <div className="flex-1 space-y-4">
-              <h3 className="font-sans text-2xl md:text-3xl font-normal tracking-[-0.03em] uppercase">
-                {newsletterSec?.content?.heading || "Join the family"}
+            {/* Right: Newsletter Input Form + Offer */}
+            <div className="flex-1 space-y-4 text-left">
+              <div className="inline-flex items-center gap-1.5 bg-black text-white px-2.5 py-1 rounded-micro text-[10px] font-mono uppercase tracking-wider">
+                <Tag size={12} />
+                <span>FIRST ORDER OFFER &bull; GET 10% OFF</span>
+              </div>
+
+              <h3 className="font-display text-2xl md:text-3xl font-bold tracking-tight uppercase text-niksen-black">
+                {newsletterSec?.content?.heading || "Join the Drip Club"}
               </h3>
-              <p className="text-xs text-niksen-muted leading-relaxed font-sans">
-                {newsletterSec?.content?.subheading || "Sign up for private releases, exclusive lookbook access, and seasonal drop invitations."}
+              <p className="text-xs text-niksen-muted leading-relaxed font-sans max-w-lg">
+                {newsletterSec?.content?.subheading || "Sign up for private drop alerts, backstage lookbook access, and get 10% off your first streetwear haul."}
               </p>
 
               {subscribed ? (
-                <div className="flex items-center gap-2 text-xs font-mono py-2 text-niksen-black">
-                  <Check size={16} />
-                  <span>THANK YOU. YOU ARE NOW REGISTERED.</span>
+                <div className="bg-neutral-100 p-4 rounded-micro border border-neutral-300 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 font-semibold">
+                    <Check size={16} />
+                    <span>YOU'RE IN THE DRIP CLUB!</span>
+                  </div>
+                  <div className="flex items-center gap-3 pt-1">
+                    <span className="text-xs font-sans text-neutral-600">Your 10% discount code:</span>
+                    <button
+                      onClick={handleCopyCode}
+                      className="bg-black text-white font-mono text-xs px-3 py-1 rounded-micro flex items-center gap-1.5 hover:bg-neutral-800 transition-colors"
+                    >
+                      <span>DRIP10</span>
+                      <span className="text-[10px] text-neutral-400">({copiedCode ? 'COPIED!' : 'CLICK TO COPY'})</span>
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <form onSubmit={handleNewsletterSubmit} className="space-y-4 pt-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <form onSubmit={handleNewsletterSubmit} className="space-y-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
                       required
@@ -540,24 +523,38 @@ export function HomeView() {
                       className="w-full bg-transparent border-b border-niksen-black py-2 text-xs focus:outline-none placeholder:text-niksen-muted font-sans"
                     />
                   </div>
-                  <div className="relative flex items-center">
+                  <div className="relative flex items-center pt-1">
                     <input
                       type="email"
                       required
-                      placeholder="Email"
+                      placeholder="Enter your email address"
                       value={newsletterForm.email}
                       onChange={(e) => setNewsletterForm({ ...newsletterForm, email: e.target.value })}
-                      className="w-full bg-transparent border-b border-niksen-black py-2 text-xs focus:outline-none placeholder:text-niksen-muted font-sans pr-24"
+                      className="w-full bg-transparent border-b border-niksen-black py-2.5 text-xs focus:outline-none placeholder:text-niksen-muted font-sans pr-28"
                     />
                     <button
                       type="submit"
-                      className="absolute right-0 text-[11px] font-semibold uppercase tracking-wider hover:opacity-60 transition-opacity"
+                      className="absolute right-0 text-[11px] font-semibold uppercase tracking-wider hover:opacity-60 transition-opacity bg-black text-white px-3 py-1.5 rounded-micro"
                     >
-                      SIGN UP &rarr;
+                      GET 10% OFF &rarr;
                     </button>
                   </div>
                 </form>
               )}
+
+              {/* WhatsApp VIP Alternative */}
+              <div className="pt-2 flex items-center gap-2 text-[11px] text-niksen-muted">
+                <span>Prefer WhatsApp updates?</span>
+                <a
+                  href="https://whatsapp.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-niksen-black inline-flex items-center gap-1 hover:underline"
+                >
+                  <MessageSquare size={12} className="text-emerald-600" />
+                  <span>Join VIP Broadcast Channel &rarr;</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>

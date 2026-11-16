@@ -6,11 +6,11 @@ const StoreContext = createContext(null);
 const CACHE_KEY = 'dripprack_store_metadata_v1';
 
 const FALLBACK_CONFIG = {
-  currency: 'USD',
-  shipping: { flatFeeCents: 500, freeShippingThresholdCents: 5000 },
+  currency: 'INR',
+  shipping: { flatFeeCents: 15000, freeShippingThresholdCents: 199900 }, // Free shipping above ₹1,999
   announcement: {
-    text: 'All prices include duties and taxes. No surprises at delivery.',
-    link: '/pages/support'
+    text: 'FREE ALL-INDIA EXPRESS SHIPPING ON ORDERS ABOVE ₹1,999 • COD AVAILABLE',
+    link: '/shop'
   },
   editorial: {
     tagline: 'The Art of Doing Nothing',
@@ -34,11 +34,12 @@ const FALLBACK_CONFIG = {
 };
 
 const FALLBACK_CATEGORIES = [
-  { _id: 'cat_outerwear', name: 'Outerwear', slug: 'outerwear' },
-  { _id: 'cat_sweaters', name: 'Sweaters & Knitwear', slug: 'sweaters-knitwear' },
-  { _id: 'cat_tops', name: 'Tops & Shirts', slug: 'tops-shirts' },
-  { _id: 'cat_bottoms', name: 'Bottoms & Trousers', slug: 'bottoms-trousers' },
-  { _id: 'cat_accessories', name: 'Accessories & Objects', slug: 'accessories-objects' }
+  { _id: 'cat_jackets', name: 'Jackets', slug: 'jackets' },
+  { _id: 'cat_hoodies', name: 'Hoodies', slug: 'hoodies' },
+  { _id: 'cat_shirts', name: 'Shirts', slug: 'shirts' },
+  { _id: 'cat_tshirts', name: 'T-Shirts', slug: 't-shirts' },
+  { _id: 'cat_pants', name: 'Pants', slug: 'pants' },
+  { _id: 'cat_sweatshirts', name: 'Sweatshirts', slug: 'sweatshirts' }
 ];
 
 function getInitialStoreState() {

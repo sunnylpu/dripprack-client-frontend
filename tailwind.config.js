@@ -9,15 +9,20 @@ export default {
           white: '#ffffff',
           light: '#fafafa',
           border: '#f0f0f0',
-          muted: '#a0a1a0',
+          muted: '#8e95a5',
           dark: '#121212',
+          surface: '#0c0e12',
           accent: '#f00f00'
         }
       },
       fontFamily: {
-        sans: ['"PP Neue Montreal"', 'Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['"Inter"', '"PP Neue Montreal"', 'Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['"Space Grotesk"', '"PP Neue Montreal"', 'sans-serif'],
         serif: ['"PP Frama"', '"Instrument Serif"', '"Cormorant Garamond"', 'serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'monospace']
+      },
+      scale: {
+        '106': '1.06'
       },
       fontSize: {
         'xxs': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em' }],
@@ -36,4 +41,3 @@ export default {
   },
   plugins: []
 };
-

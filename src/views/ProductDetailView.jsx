@@ -274,9 +274,9 @@ export function ProductDetailView() {
 
               {activeTab === 'SHIPPING' && (
                 <div className="space-y-1">
-                  <p>Complimentary worldwide shipping on all orders over $50 USD.</p>
+                  <p>Complimentary express shipping across India on all orders over ₹1,999. Cash on Delivery available.</p>
                   <p className="text-[10px] text-niksen-muted">
-                    Orders dispatch within 24-48 hours from Montréal or Seoul. 14-day archive returns.
+                    Orders dispatch within 24-48 hours via Bluedart / Delhivery Express. 7-day hassle-free returns.
                   </p>
                 </div>
               )}

@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { formatCents } from '../../lib/formatters.js';
-import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
+import { formatCents, convertUsdCentsToInr, formatPrice } from '../../lib/formatters.js';
+import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag, Truck } from 'lucide-react';
 
 export function CartDrawer() {
   const {
@@ -18,6 +18,12 @@ export function CartDrawer() {
   } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  // Free Shipping Progress Calculation (Threshold: ₹1,999)
+  const currentTotalRupees = convertUsdCentsToInr(subtotalCents);
+  const freeShippingThreshold = 1999;
+  const remainingRupees = Math.max(0, freeShippingThreshold - currentTotalRupees);
+  const progressPercent = Math.min(100, Math.round((currentTotalRupees / freeShippingThreshold) * 100));
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -71,7 +77,7 @@ export function CartDrawer() {
         {/* Header */}
         <div className="px-6 py-5 border-b border-niksen-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-label tracking-widest">YOUR BAG</span>
+            <span className="text-label tracking-widest font-mono">YOUR BAG</span>
             <span className="text-xxs font-mono text-niksen-muted">({itemCount})</span>
           </div>
           <button
@@ -81,6 +87,31 @@ export function CartDrawer() {
           >
             <X size={18} />
           </button>
+        </div>
+
+        {/* Free Shipping Above ₹1,999 Progress Bar */}
+        <div className="bg-neutral-50 px-6 py-3 border-b border-niksen-border space-y-1.5 select-none">
+          <div className="flex items-center justify-between text-[10px] font-mono">
+            <span className="flex items-center gap-1.5 text-niksen-black font-semibold uppercase">
+              <Truck size={12} className="text-[#f00f00]" />
+              {remainingRupees === 0 ? (
+                <span className="text-emerald-600 font-bold">FREE ALL-INDIA SHIPPING UNLOCKED</span>
+              ) : (
+                <span>
+                  ADD <strong className="text-black font-bold">₹{remainingRupees.toLocaleString('en-IN')}</strong> FOR FREE SHIPPING
+                </span>
+              )}
+            </span>
+            <span className="text-neutral-500">{progressPercent}%</span>
+          </div>
+          <div className="w-full h-1 bg-neutral-200 rounded-full overflow-hidden">
+            <div
+              className={`h-full transition-all duration-500 ${
+                remainingRupees === 0 ? 'bg-emerald-500' : 'bg-black'
+              }`}
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
         </div>
 
         {/* Auth prompt if not authenticated */}

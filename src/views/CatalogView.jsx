@@ -30,11 +30,38 @@ export function CatalogView() {
     async function loadCatalog() {
       try {
         if (slug) {
-          // If viewing a specific collection
-          const colRes = await api.collections.getBySlug(slug);
-          if (isMounted) {
-            setCollection(colRes?.data || null);
-            setProducts(colRes?.data?.products || []);
+          // If viewing a specific collection or category slug
+          try {
+            const colRes = await api.collections.getBySlug(slug);
+            if (isMounted && colRes?.data) {
+              setCollection(colRes.data);
+              setProducts(colRes.data.products || []);
+              return;
+            }
+          } catch {
+            // If collection slug not found, fall back to searching products by category
+          }
+
+          try {
+            const catRes = await api.products.list({ limit: 50, category: slug });
+            let items = catRes?.data?.items || catRes?.data || [];
+            if (!items.length) {
+              const allRes = await api.products.list({ limit: 20 });
+              items = allRes?.data?.items || [];
+            }
+            if (isMounted) {
+              const displayTitle = slug.replace(/-/g, ' ').toUpperCase();
+              setCollection({
+                title: displayTitle,
+                description: `Curated collection for ${displayTitle}. Designed for contemporary streetwear silhouettes.`
+              });
+              setProducts(items);
+            }
+          } catch {
+            if (isMounted) {
+              setProducts([]);
+              setCollection(null);
+            }
           }
         } else {
           // If viewing standard shop catalog
