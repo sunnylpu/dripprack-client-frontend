@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, ShieldCheck } from 'lucide-react';
+import { useStore } from '../../context/StoreContext.jsx';
 
 export function Footer() {
+  const { config } = useStore();
   const paymentMethods = [
     { label: 'UPI' },
     { label: 'GPAY' },
@@ -35,7 +37,7 @@ export function Footer() {
           </div>
 
           <a
-            href="https://wa.me/919999999999?text=Hi%20DripRack,%20I'd%20like%20to%20join%20the%20VIP%20drop%20list"
+            href={`https://wa.me/${(config?.storeInfo?.whatsappNumber || '919999999999').replace(/\D/g, '')}?text=${encodeURIComponent(config?.storeInfo?.whatsappText || "Hi DripRack, I'd like to join the VIP drop list")}`}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs tracking-wider uppercase px-5 py-2.5 rounded-micro transition-colors flex items-center gap-2"
@@ -81,7 +83,7 @@ export function Footer() {
             <ul className="space-y-1.5 uppercase font-medium text-neutral-400">
               <li>
                 <a
-                  href="https://instagram.com/dripprack"
+                  href={config?.storeInfo?.socials?.instagram || "https://instagram.com/dripprack"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -91,7 +93,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://tiktok.com/@dripprack"
+                  href={config?.storeInfo?.socials?.tiktok || "https://tiktok.com/@dripprack"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -101,7 +103,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://open.spotify.com"
+                  href={config?.editorial?.spotifyPlaylistUrl || "https://open.spotify.com"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"

@@ -1,17 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { collabsData } from '../../data/collabs.js';
+import { useStore } from '../../context/StoreContext.jsx';
 import { ArrowRight, Clock, Sparkles } from 'lucide-react';
 
 export function CollabsSection() {
-  const featuredCollab = collabsData.find((c) => c.featured) || collabsData[0];
-  const pastCollabs = collabsData.filter((c) => !c.featured);
+  const { collections, config, getSection } = useStore();
+  const collabSec = getSection('home_collabs');
+
+  const liveCollabs = (collections || [])
+    .filter((c) => c.type === 'COLLABORATION' && c.isActive !== false)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((c, idx) => ({
+      id: c._id || c.slug,
+      brand: c.brand || c.title?.split('×')?.[1]?.trim() || 'CULTURE',
+      title: c.title,
+      image: c.bannerImageUrl || collabsData[idx % collabsData.length]?.image,
+      video: c.bannerVideoUrl || null,
+      description: c.description || c.heroSubheading || collabsData[idx % collabsData.length]?.description || '',
+      link: `/collections/${c.slug}`,
+      year: c.season || '2026',
+      tag: c.tag || 'LIMITED DROP',
+      location: c.location || 'India / Global',
+      itemsCount: c.itemsCountLabel || (Array.isArray(c.products) ? `${c.products.length} Pieces` : 'Capsule'),
+      dropDate: c.dropDate || null,
+      featured: Boolean(c.isFeaturedOnHome) || idx === 0
+    }));
+
+  const activeCollabs = liveCollabs.length > 0 ? liveCollabs : collabsData;
+  const featuredCollab = activeCollabs.find((c) => c.featured) || activeCollabs[0];
+  const pastCollabs = activeCollabs.filter((c) => c.id !== featuredCollab?.id);
 
   // Live countdown timer for featured drop
   const [timeLeft, setTimeLeft] = useState({ days: 3, hours: 14, minutes: 22, seconds: 45 });
 
   useEffect(() => {
-    const target = new Date(featuredCollab.dropDate || Date.now() + 3 * 86400000).getTime();
+    const target = new Date(featuredCollab?.dropDate || Date.now() + 3 * 86400000).getTime();
 
     const interval = setInterval(() => {
       const now = Date.now();
@@ -26,7 +50,9 @@ export function CollabsSection() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [featuredCollab.dropDate]);
+  }, [featuredCollab?.dropDate]);
+
+  if (collabSec?.isActive === false) return null;
 
   return (
     <section id="collabs" className="w-full px-4 md:px-6">
@@ -37,10 +63,10 @@ export function CollabsSection() {
             CREATIVE PARTNERSHIPS
           </span>
           <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight uppercase text-niksen-black leading-none">
-            COLLABS
+            {collabSec?.content?.heading || config?.editorial?.collabsHeading || 'COLLABS'}
           </h2>
           <p className="text-xs md:text-sm text-niksen-muted font-sans font-light mt-1">
-            Dripprack × The Culture
+            {collabSec?.content?.subheading || config?.editorial?.collabsSubheading || 'DripRack × The Culture'}
           </p>
         </div>
 
@@ -57,14 +83,26 @@ export function CollabsSection() {
       {featuredCollab && (
         <div className="bg-neutral-950 text-white rounded-micro overflow-hidden border border-neutral-800 shadow-xl mb-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* Left 7 cols: Editorial Photography */}
+            {/* Left 7 cols: Editorial Media (Video if uploaded in Admin, else Photo) */}
             <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden group">
-              <img
-                src={featuredCollab.image}
-                alt={featuredCollab.title}
-                loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
-              />
+              {featuredCollab.video ? (
+                <video
+                  src={featuredCollab.video}
+                  poster={featuredCollab.image || undefined}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
+                />
+              ) : (
+                <img
+                  src={featuredCollab.image}
+                  alt={featuredCollab.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-transparent lg:hidden" />
 
               {/* Limited Drop Badge Overlay */}

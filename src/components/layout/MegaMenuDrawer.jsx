@@ -134,7 +134,7 @@ export function MegaMenuDrawer({ isOpen, onClose }) {
                 STUDIOS &amp; ETHOS
               </p>
               <p className="text-xs text-niksen-muted leading-relaxed mb-4">
-                DRIPRACK channels the philosophy of Niksen — the intentional art of pausing, slowing down, and living deliberately through understated garments and tactile forms.
+                DRIPRACK crafts contemporary urban streetwear — balancing heavyweight fleece, structured outerwear, raw Japanese selvedge denim, and utilitarian silhouettes built for movement.
               </p>
               <div className="space-y-2 text-xxs font-mono text-niksen-dark border-t border-niksen-border pt-4">
                 <div>

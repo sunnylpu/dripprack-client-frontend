@@ -80,7 +80,7 @@ export function ProjectDetailView() {
         </h1>
 
         <p className="text-sm md:text-base text-niksen-dark font-light leading-relaxed font-sans">
-          {project.description || project.concept}
+          {project.statement || project.description || project.concept}
         </p>
 
         {project.credits && (
@@ -92,10 +92,10 @@ export function ProjectDetailView() {
       </div>
 
       {/* Full-Bleed Cover Image */}
-      {project.coverImage && (
+      {(project.heroMediaUrl || project.coverImage) && (
         <div className="w-full aspect-[21/9] bg-niksen-border overflow-hidden rounded-micro">
           <img
-            src={project.coverImage}
+            src={project.heroMediaUrl || project.coverImage}
             alt={project.title}
             className="w-full h-full object-cover"
           />
@@ -105,19 +105,27 @@ export function ProjectDetailView() {
       {/* Editorial Gallery Images */}
       {galleryImages.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {galleryImages.map((imgUrl, idx) => (
-            <div
-              key={idx}
-              className="aspect-portrait bg-niksen-border overflow-hidden rounded-micro"
-            >
-              <img
-                src={imgUrl}
-                alt={`${project.title} — Frame ${idx + 1}`}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-          ))}
+          {galleryImages.map((frame, idx) => {
+            const imgUrl = typeof frame === 'string' ? frame : frame?.url;
+            const caption = typeof frame === 'object' ? frame?.caption : null;
+            if (!imgUrl) return null;
+            return (
+              <div
+                key={idx}
+                className={`${frame?.layout === 'FULL_BLEED' ? 'md:col-span-2 aspect-[16/9]' : 'aspect-portrait'} bg-niksen-border overflow-hidden rounded-micro relative`}
+              >
+                <img
+                  src={imgUrl}
+                  alt={caption || `${project.title} — Frame ${idx + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {caption && (
+                  <p className="mt-2 text-xs font-mono text-niksen-muted">{caption}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 

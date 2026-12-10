@@ -12,6 +12,7 @@ const CartView = lazy(() => import('./views/CartView.jsx').then(m => ({ default:
 const CheckoutView = lazy(() => import('./views/CheckoutView.jsx').then(m => ({ default: m.CheckoutView })));
 const AccountView = lazy(() => import('./views/AccountView.jsx').then(m => ({ default: m.AccountView })));
 const StaticPageView = lazy(() => import('./views/StaticPageView.jsx').then(m => ({ default: m.StaticPageView })));
+const WishlistView = lazy(() => import('./views/WishlistView.jsx').then(m => ({ default: m.WishlistView })));
 
 function RouteLoadingFallback() {
   return (
@@ -46,6 +47,22 @@ export const router = createBrowserRouter([
       {
         path: 'collections/:slug',
         element: withSuspense(CatalogView)
+      },
+      {
+        path: 'category/:slug',
+        element: withSuspense(CatalogView)
+      },
+      {
+        path: 'wishlist',
+        element: withSuspense(WishlistView)
+      },
+      {
+        path: 'support',
+        element: <Navigate to="/pages/support" replace />
+      },
+      {
+        path: 'about',
+        element: <Navigate to="/pages/about" replace />
       },
       {
         path: 'products/:slug',

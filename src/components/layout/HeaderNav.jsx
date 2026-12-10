@@ -98,6 +98,14 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
 
           {/* Account */}
           <Link
+            to="/wishlist"
+            className="hover:opacity-60 transition-opacity flex items-center gap-1"
+            aria-label="Wishlist"
+          >
+            <span>WISHLIST</span>
+          </Link>
+
+          <Link
             to="/account"
             className="hidden sm:inline hover:opacity-60 transition-opacity uppercase py-1"
             aria-label="Account"

@@ -1,6 +1,6 @@
 /**
  * DripRack Collabs Data Store
- * "COLLABS — Dripprack × The Culture"
+ * "COLLABS — DripRack × The Culture"
  * Easily edit collaborator details, images, descriptions, drop dates, and links.
  */
 

@@ -44,16 +44,17 @@ export function CatalogView() {
 
           try {
             const catRes = await api.products.list({ limit: 50, category: slug });
-            let items = catRes?.data?.items || catRes?.data || [];
-            if (!items.length) {
-              const allRes = await api.products.list({ limit: 20 });
-              items = allRes?.data?.items || [];
-            }
+            const items = catRes?.data?.items || catRes?.data || [];
             if (isMounted) {
-              const displayTitle = slug.replace(/-/g, ' ').toUpperCase();
+              const matchedCat = categories?.find((c) => c.slug === slug);
+              const displayTitle = matchedCat?.name || slug.replace(/-/g, ' ').toUpperCase();
               setCollection({
                 title: displayTitle,
-                description: `Curated collection for ${displayTitle}. Designed for contemporary streetwear silhouettes.`
+                description:
+                  matchedCat?.description ||
+                  `Curated pieces in ${displayTitle}. Designed for contemporary streetwear silhouettes.`,
+                bannerImageUrl: matchedCat?.bannerImageUrl || null,
+                bannerVideoUrl: matchedCat?.bannerVideoUrl || null
               });
               setProducts(items);
             }
@@ -256,12 +257,21 @@ export function CatalogView() {
           <p className="text-xs uppercase tracking-widest text-niksen-muted">
             NO ARCHIVE PIECES FOUND MATCHING SELECTION.
           </p>
-          <button
-            onClick={() => setSearchParams({})}
-            className="text-label tracking-widest underline hover:text-niksen-muted uppercase"
-          >
-            RESET ALL FILTERS
-          </button>
+          {slug ? (
+            <Link
+              to="/shop"
+              className="inline-block text-label tracking-widest underline hover:text-niksen-muted uppercase"
+            >
+              EXPLORE FULL CATALOG
+            </Link>
+          ) : (
+            <button
+              onClick={() => setSearchParams({})}
+              className="text-label tracking-widest underline hover:text-niksen-muted uppercase"
+            >
+              RESET ALL FILTERS
+            </button>
+          )}
         </div>
       ) : (
         <div className={`grid ${getGridColsClass(density)}`}>

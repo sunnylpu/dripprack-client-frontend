@@ -291,7 +291,15 @@ export function AccountView() {
 
                   {ord.items && ord.items.length > 0 && (
                     <div className="pt-2 text-xxs font-mono text-niksen-muted">
-                      SILHOUETTES: {ord.items.map((i) => `${i.quantity}x ${i.productName || i.name || 'GARMENT'}`).join(', ')}
+                      SILHOUETTES:{' '}
+                      {ord.items
+                        .map(
+                          (i) =>
+                            `${i.quantity}x ${i.productName || i.name || 'GARMENT'}${
+                              i.selectedSize ? ` (${i.selectedSize})` : ''
+                            }`
+                        )
+                        .join(', ')}
                     </div>
                   )}
                 </div>

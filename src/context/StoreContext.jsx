@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../lib/apiClient.js';
+import { setPricingRate } from '../lib/formatters.js';
 
 const StoreContext = createContext(null);
 
@@ -84,7 +85,7 @@ export function StoreProvider({ children }) {
       api.config.get(),
       api.collections.list(),
       api.categories.list(),
-      api.sections.list({ page: 'home', isActive: true })
+      api.sections.list({ page: 'home' })
     ]).then(([configRes, colRes, catRes, secRes]) => {
       if (!isMounted) return;
 
@@ -95,6 +96,9 @@ export function StoreProvider({ children }) {
 
       if (configRes.status === 'fulfilled' && configRes.value?.data) {
         updatedConfig = configRes.value.data;
+        if (updatedConfig?.pricing?.usdToInrRate) {
+          setPricingRate(updatedConfig.pricing.usdToInrRate);
+        }
         setConfig(updatedConfig);
       }
       if (colRes.status === 'fulfilled') {

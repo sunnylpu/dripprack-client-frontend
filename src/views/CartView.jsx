@@ -2,11 +2,17 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatCents } from '../lib/formatters.js';
+import { useStore } from '../context/StoreContext.jsx';
+import { formatCents, convertUsdCentsToInr } from '../lib/formatters.js';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 export function CartView() {
   const { cart, itemCount, subtotalCents, updateItem, removeItem, isUpdating } = useCart();
+  const { config } = useStore();
+  const freeThreshold = config?.pricing?.freeShippingThresholdRupees ?? 1999;
+  const flatShipping = config?.pricing?.flatShippingFeeRupees ?? 149;
+  const subtotalRupees = convertUsdCentsToInr(subtotalCents);
+  const qualifiesFreeShipping = subtotalRupees >= freeThreshold || subtotalRupees === 0;
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -182,7 +188,9 @@ export function CartView() {
               </div>
               <div className="flex justify-between">
                 <span className="text-niksen-muted uppercase tracking-wider">ESTIMATED SHIPPING</span>
-                <span className="font-mono text-niksen-black uppercase">COMPLIMENTARY</span>
+                <span className="font-mono text-niksen-black uppercase">
+                  {qualifiesFreeShipping ? 'COMPLIMENTARY' : `₹${Number(flatShipping).toLocaleString('en-IN')}`}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-niksen-muted uppercase tracking-wider">CUSTOMS &amp; TAXES</span>
@@ -191,7 +199,11 @@ export function CartView() {
 
               <div className="pt-4 border-t border-niksen-border flex justify-between text-sm font-medium">
                 <span className="uppercase tracking-wider">ESTIMATED TOTAL</span>
-                <span className="font-mono">{formatCents(subtotalCents)}</span>
+                <span className="font-mono">
+                  {qualifiesFreeShipping
+                    ? formatCents(subtotalCents)
+                    : `₹${(subtotalRupees + Number(flatShipping)).toLocaleString('en-IN')}`}
+                </span>
               </div>
             </div>
 
@@ -206,7 +218,7 @@ export function CartView() {
 
             <div className="pt-2 border-t border-niksen-border flex items-center gap-2 text-xxs font-mono text-niksen-muted">
               <ShieldCheck size={14} className="text-niksen-black flex-shrink-0" />
-              <span>FREE SHIPPING ABOVE ₹1,999 &bull; COD AVAILABLE &bull; 7-DAY RETURNS</span>
+              <span>EXPRESS INDIA SHIPPING (FREE ABOVE ₹1,999) &bull; COD &bull; 7-DAY RETURNS</span>
             </div>
           </div>
         </div>

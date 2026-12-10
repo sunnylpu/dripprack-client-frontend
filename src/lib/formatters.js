@@ -19,6 +19,13 @@ export const CURRENCY_CONFIG = {
  * @param {number} rate - Exchange rate (default: CURRENCY_CONFIG.usdToInrRate)
  * @returns {number} Converted and rounded INR amount
  */
+export function setPricingRate(rate) {
+  const num = Number(rate);
+  if (Number.isFinite(num) && num >= 1 && num <= 1000) {
+    CURRENCY_CONFIG.usdToInrRate = num;
+  }
+}
+
 export function convertUsdCentsToInr(usdCents, rate = CURRENCY_CONFIG.usdToInrRate) {
   if (typeof usdCents !== 'number' || isNaN(usdCents) || usdCents <= 0) {
     return 0;

@@ -61,7 +61,7 @@ export function ProjectsView() {
             >
               <div className="aspect-[16/10] bg-niksen-border overflow-hidden rounded-micro relative">
                 <img
-                  src={proj.coverImage || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80'}
+                  src={proj.heroMediaUrl || proj.coverImage || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80'}
                   alt={proj.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
@@ -76,7 +76,7 @@ export function ProjectsView() {
                     {proj.title}
                   </h2>
                   <p className="text-xs text-niksen-muted line-clamp-2 mt-1 font-sans">
-                    {proj.description || proj.concept}
+                    {proj.statement || proj.description || proj.concept}
                   </p>
                 </div>
                 <ArrowUpRight size={18} className="text-niksen-muted group-hover:text-niksen-black transition-colors flex-shrink-0 mt-1" />

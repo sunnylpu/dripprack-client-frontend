@@ -10,14 +10,16 @@ export function AuthProvider({ children }) {
   // Restore session silently via HttpOnly customerRefreshToken cookie on boot
   const restoreSession = useCallback(async () => {
     try {
-      const refreshRes = await api.auth.refresh();
-      const token = refreshRes?.data?.accessToken;
-      if (token) {
-        setAccessToken(token);
-        const meRes = await api.auth.getMe();
-        if (meRes?.data?.user) {
-          setUser(meRes.data.user);
+      const sessionRes = await api.auth.getSession();
+      const data = sessionRes?.data || sessionRes;
+      if (data?.authenticated && data?.user) {
+        if (data.accessToken) {
+          setAccessToken(data.accessToken);
         }
+        setUser(data.user);
+      } else {
+        clearAccessToken();
+        setUser(null);
       }
     } catch {
       clearAccessToken();

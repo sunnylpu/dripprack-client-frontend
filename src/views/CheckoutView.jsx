@@ -31,7 +31,7 @@ export function CheckoutView() {
     city: '',
     state: '',
     postalCode: '',
-    country: 'US',
+    country: 'IN',
     isDefault: false
   });
   const [creatingAddress, setCreatingAddress] = useState(false);
@@ -119,7 +119,7 @@ export function CheckoutView() {
         city: '',
         state: '',
         postalCode: '',
-        country: 'US',
+        country: 'IN',
         isDefault: false
       });
     } catch (err) {
@@ -204,7 +204,7 @@ export function CheckoutView() {
             ACQUISITION CONFIRMED
           </span>
           <h1 className="font-serif text-3xl md:text-5xl uppercase tracking-tight">
-            ORDER {orderComplete.reference}
+            ORDER {orderComplete.orderReference || orderComplete.reference}
           </h1>
           <p className="text-xs md:text-sm text-niksen-muted max-w-md mx-auto leading-relaxed">
             Your archive selection has been securely registered. A formal confirmation dossier and dispatch tracking will be transmitted to {user?.email || 'your email'}.
@@ -214,11 +214,11 @@ export function CheckoutView() {
         <div className="bg-niksen-light p-6 rounded-micro border border-niksen-border max-w-md mx-auto text-left font-mono text-xs space-y-3">
           <div className="flex justify-between">
             <span className="text-niksen-muted">REFERENCE:</span>
-            <span className="font-semibold text-niksen-black">{orderComplete.reference}</span>
+            <span className="font-semibold text-niksen-black">{orderComplete.orderReference || orderComplete.reference}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-niksen-muted">PAYMENT:</span>
-            <span className="uppercase">{orderComplete.paymentMethod || paymentMethod}</span>
+            <span className="uppercase">{orderComplete.paymentLabel || orderComplete.paymentMethod || 'CONFIRMED'}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-niksen-muted">TOTAL ACQUISITION:</span>
@@ -359,7 +359,7 @@ export function CheckoutView() {
                     <input
                       type="tel"
                       required
-                      placeholder="+1 555-0199"
+                      placeholder="+91 98765 43210"
                       value={newAddress.phone}
                       onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
                       className="w-full bg-niksen-white border border-niksen-border px-3 py-2 text-xs rounded-micro focus:border-niksen-black focus:outline-none"
@@ -667,7 +667,9 @@ export function CheckoutView() {
           <div className="bg-white p-3 rounded-micro border border-niksen-border flex items-center gap-2.5 text-[11px] font-mono select-none">
             <Truck size={14} className="text-[#f00f00] flex-shrink-0" />
             <span className="text-niksen-black">
-              FREE ALL-INDIA EXPRESS DELIVERY APPLIED (ORDERS &gt; ₹1,999)
+              {(quote.shippingCents === 0 || quote.financials?.shippingCents === 0)
+                ? 'FREE ALL-INDIA EXPRESS DELIVERY APPLIED'
+                : 'EXPRESS ALL-INDIA DELIVERY (FREE ABOVE ₹1,999)'}
             </span>
           </div>
 

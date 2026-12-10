@@ -30,7 +30,7 @@ export function CompactProductCard({ product }) {
     if (!inStock) return;
 
     try {
-      await addItem(product.id || product._id, 1);
+      await addItem(product.id || product._id, 1, 'M', product);
       setAdded(true);
       setTimeout(() => setAdded(false), 1500);
       openDrawer();
@@ -49,11 +49,11 @@ export function CompactProductCard({ product }) {
       <Link
         to={`/products/${product.slug || product._id}`}
         className="relative block w-full aspect-[5/7] bg-niksen-border overflow-hidden rounded-micro mb-2"
-        aria-label={product.title}
+        aria-label={product.name || product.title || 'Product'}
       >
         <img
           src={isHovered && secondaryImage ? secondaryImage : primaryImage}
-          alt={product.title}
+          alt={product.name || product.title || 'DripRack Garment'}
           loading="lazy"
           className="w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-106"
         />
@@ -102,7 +102,7 @@ export function CompactProductCard({ product }) {
         className="space-y-0.5 group-hover:opacity-75 transition-opacity"
       >
         <h4 className="font-sans text-[11px] font-medium leading-tight text-niksen-black line-clamp-1 uppercase">
-          {product.title}
+          {product.name || product.title || 'GARMENT'}
         </h4>
         <div className="flex items-center gap-1 text-[11px] font-semibold text-niksen-black font-mono">
           <span>{formatPrice(product.priceCents)}</span>

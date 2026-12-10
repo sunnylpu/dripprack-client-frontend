@@ -1,10 +1,34 @@
 import React, { useState, useRef } from 'react';
 import { instagramWallData } from '../../data/instagramWall.js';
+import { useStore } from '../../context/StoreContext.jsx';
 import { Play, Instagram, Star, CheckCircle, X, ExternalLink, Volume2, VolumeX } from 'lucide-react';
 
 export function InstagramWall() {
+  const { getSection, config } = useStore();
+  const wallSec = getSection('home_instagram_wall');
   const [activeItem, setActiveItem] = useState(null);
   const [isModalMuted, setIsModalMuted] = useState(true);
+
+  if (wallSec?.isActive === false) return null;
+
+  const rawItems = Array.isArray(wallSec?.items) && wallSec.items.length > 0 ? wallSec.items : instagramWallData;
+  const wallItems = rawItems.map((entry, idx) => ({
+    ...entry,
+    id: entry.id || `wall_${idx}`,
+    type: entry.type || 'review',
+    src: entry.src || '',
+    poster: entry.poster || entry.photo || '',
+    photo:
+      entry.photo ||
+      entry.poster ||
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    quote: entry.quote || entry.caption || '',
+    caption: entry.caption || entry.quote || '',
+    name: entry.name || entry.username || 'DripRack Member',
+    username: entry.username || '@dripprack'
+  }));
+  const igHandle = config?.editorial?.instagramHandle || '@dripprack';
+  const igUrl = config?.storeInfo?.socials?.instagram || 'https://instagram.com/dripprack';
 
   return (
     <section id="instagram_wall" className="w-full px-4 md:px-6 py-12 md:py-16 border-t border-niksen-border bg-neutral-950 text-white">
@@ -16,24 +40,25 @@ export function InstagramWall() {
             <span>COMMUNITY SPOTLIGHT</span>
           </div>
           <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight uppercase text-white leading-none">
-            THE INSTAGRAM WALL
+            {wallSec?.content?.heading || config?.editorial?.instagramHeading || 'THE INSTAGRAM WALL'}
           </h2>
           <p className="text-xs md:text-sm text-neutral-400 font-sans font-light mt-1.5">
-            Real people. Real drip. <span className="text-white font-medium">@dripprack</span>
+            {wallSec?.content?.subheading || config?.editorial?.instagramSubheading || 'Real people. Real drip.'}{' '}
+            <span className="text-white font-medium">{igHandle}</span>
           </p>
         </div>
 
         {/* CTA: Follow on Instagram with signature chromatic gradient border */}
         <div>
           <a
-            href="https://instagram.com/dripprack"
+            href={igUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative inline-flex items-center justify-center p-[1.5px] rounded-full overflow-hidden bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] shadow-lg hover:shadow-pink-500/20 transition-all duration-300"
           >
             <span className="relative px-5 py-2.5 rounded-full bg-black flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-white group-hover:bg-neutral-900 transition-colors">
               <Instagram size={15} />
-              <span>FOLLOW @DRIPRACK</span>
+              <span>FOLLOW {igHandle.toUpperCase()}</span>
             </span>
           </a>
         </div>
@@ -41,7 +66,7 @@ export function InstagramWall() {
 
       {/* Masonry / Staggered Grid (4 columns on desktop, 2 on mobile) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        {instagramWallData.map((item) => (
+        {wallItems.map((item) => (
           <InstagramWallCard
             key={item.id}
             item={item}

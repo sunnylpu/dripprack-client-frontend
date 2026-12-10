@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { formatCents, convertUsdCentsToInr, formatPrice } from '../../lib/formatters.js';
+import { useStore } from '../../context/StoreContext.jsx';
+import { formatCents, convertUsdCentsToInr } from '../../lib/formatters.js';
 import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag, Truck } from 'lucide-react';
 
 export function CartDrawer() {
@@ -17,13 +18,14 @@ export function CartDrawer() {
     isUpdating
   } = useCart();
   const { isAuthenticated } = useAuth();
+  const { config } = useStore();
   const navigate = useNavigate();
 
-  // Free Shipping Progress Calculation (Threshold: ₹1,999)
+  // Free Shipping Progress Calculation (Synced with Store Settings)
   const currentTotalRupees = convertUsdCentsToInr(subtotalCents);
-  const freeShippingThreshold = 1999;
+  const freeShippingThreshold = config?.pricing?.freeShippingThresholdRupees ?? 1999;
   const remainingRupees = Math.max(0, freeShippingThreshold - currentTotalRupees);
-  const progressPercent = Math.min(100, Math.round((currentTotalRupees / freeShippingThreshold) * 100));
+  const progressPercent = freeShippingThreshold > 0 ? Math.min(100, Math.round((currentTotalRupees / freeShippingThreshold) * 100)) : 100;
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -246,7 +248,9 @@ export function CartDrawer() {
                 <span className="font-mono text-sm">{formatCents(subtotalCents)}</span>
               </div>
               <p className="text-xxs text-niksen-muted">
-                Taxes, customs duties and shipping calculated at checkout. Complimentary shipping applied.
+                {remainingRupees === 0
+                  ? 'Taxes calculated at checkout. Complimentary express shipping unlocked!'
+                  : `Add ₹${remainingRupees.toLocaleString('en-IN')} more for free shipping, or calculate at checkout.`}
               </p>
             </div>
 

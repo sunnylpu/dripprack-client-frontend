@@ -122,6 +122,7 @@ export const api = {
       return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
     },
     login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+    getSession: () => request('/auth/session', { method: 'GET', timeout: 5000 }),
     refresh: () => request('/auth/refresh', { method: 'POST', timeout: 5000 }),
     logout: () => request('/auth/logout', { method: 'POST' }),
     getMe: () => request('/auth/me')
@@ -174,8 +175,8 @@ export const api = {
       const res = await request('/cart');
       return { ...res, data: res?.data?.cart || res?.data };
     },
-    addItem: async (productId, quantity = 1) => {
-      const res = await request('/cart/items', { method: 'POST', body: JSON.stringify({ productId, quantity }) });
+    addItem: async (productId, quantity = 1, selectedSize = 'M') => {
+      const res = await request('/cart/items', { method: 'POST', body: JSON.stringify({ productId, quantity, selectedSize }) });
       return { ...res, data: res?.data?.cart || res?.data };
     },
     updateItem: async (productId, quantity) => {
@@ -252,5 +253,12 @@ export const api = {
       });
       return { ...res, data: res?.data };
     }
+  },
+  newsletter: {
+    subscribe: (payload) =>
+      request('/newsletter/subscribe', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      })
   }
 };

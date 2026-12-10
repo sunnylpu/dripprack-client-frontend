@@ -79,7 +79,7 @@ export const instagramWallData = [
     type: 'video',
     username: '@sid_archive',
     handle: 'sid_archive',
-    caption: 'Dripprack Montreal Flagship vibes brought to Bangalore streets.',
+    caption: 'DripRack Flagship vibes brought to Bangalore streets.',
     src: 'https://estudioniksen.com/cdn/shop/videos/c/vp/8646ef9c189740bf93c0a2c8d9b42e80/8646ef9c189740bf93c0a2c8d9b42e80.HD-720p-4.5Mbps-101245131.mp4?v=0', // <-- PASTE YOUR REEL MP4 URL HERE
     poster: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80',
     likes: '12.4k'

@@ -22,7 +22,7 @@ export function StaticPageView() {
         {/* Narrative */}
         <div className="space-y-8 text-sm md:text-base font-light leading-relaxed text-niksen-dark">
           <p>
-            DRIPRACK was founded at the intersection of architectural minimalism and the Dutch philosophy of <em>Niksen</em> — the intentional practice of slowing down, observing without purpose, and allowing the human psyche space to breathe.
+            DRIPRACK was founded at the intersection of high-contrast architectural tailoring and contemporary global street culture — designing heavyweight silhouettes made to outlast seasonal hype.
           </p>
 
           <blockquote className="border-l-2 border-niksen-black pl-6 py-2 my-8 font-serif text-xl md:text-2xl text-niksen-black font-normal">
@@ -87,7 +87,7 @@ export function StaticPageView() {
         <AccordionItem title="SHIPPING &amp; CUSTOMS DUTIES" defaultOpen={true}>
           <div className="space-y-3 text-xs text-niksen-dark leading-relaxed font-sans">
             <p>
-              We provide complimentary tracked shipping on all orders over $50.00 USD. Orders are dispatched from Montréal or Seoul within 24 to 48 hours of purchase.
+              We provide complimentary tracked express India delivery on all orders above ₹1,999 (COD available nationwide). Orders are dispatched within 24 to 48 hours of confirmation.
             </p>
             <p className="font-semibold text-niksen-black">
               NO SURPRISES AT DELIVERY: All international taxes, VAT, and customs duties are fully included in our checkout pricing. You will never be asked to pay additional tariffs upon parcel arrival.

@@ -47,6 +47,7 @@ export function ProductCard({ product, showCategory = false }) {
         setIsWishlisted(true);
       }
       localStorage.setItem('dripprack_wishlist', JSON.stringify(nextList));
+      window.dispatchEvent(new Event('dripprack_wishlist_updated'));
     } catch {
       setIsWishlisted(!isWishlisted);
     }
@@ -59,11 +60,11 @@ export function ProductCard({ product, showCategory = false }) {
 
     setAddingSize(sizeLabel);
     try {
-      await addItem(product.id || product._id, 1);
+      await addItem(product.id || product._id, 1, sizeLabel, product);
       setTimeout(() => {
         setAddingSize(null);
         openDrawer();
-      }, 400);
+      }, 300);
     } catch {
       setAddingSize(null);
     }

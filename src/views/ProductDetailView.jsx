@@ -90,6 +90,7 @@ export function ProductDetailView() {
     : (product.measurementTable?.rows && Array.isArray(product.measurementTable.rows) && product.measurementTable.rows.length > 0)
       ? product.measurementTable.rows.map((r) => r[0])
       : ['SIZE 1', 'SIZE 2'];
+  const effectiveSize = sizes.includes(selectedSize) ? selectedSize : sizes[0];
 
   const handleAddToCart = async () => {
     if (isOutOfStock) return;
@@ -97,11 +98,13 @@ export function ProductDetailView() {
     setFeedbackMsg('');
 
     try {
-      if (!isAuthenticated) {
-        setFeedbackMsg('PLEASE SIGN IN TO ADD ITEMS TO YOUR BAG');
-        return;
-      }
-      await addItem(product._id, 1);
+      await addItem(product._id, 1, effectiveSize, {
+        _id: product._id,
+        name: product.name,
+        slug: product.slug,
+        priceCents: product.priceCents,
+        images: product.images
+      });
       setFeedbackMsg('ADDED TO BAG');
       setTimeout(() => setFeedbackMsg(''), 2500);
     } catch (err) {
@@ -194,11 +197,6 @@ export function ProductDetailView() {
             {feedbackMsg && (
               <p className="text-[10px] font-mono text-center uppercase text-niksen-accent">
                 {feedbackMsg}
-                {!isAuthenticated && (
-                  <Link to="/account" className="underline ml-2 font-bold text-niksen-black">
-                    SIGN IN
-                  </Link>
-                )}
               </p>
             )}
 
@@ -312,6 +310,21 @@ export function ProductDetailView() {
 
         {/* Right Gallery Stack: Alternating 2-Column Pairs */}
         <div className="lg:col-span-7 space-y-3">
+          {/* Video Loop (If configured in Admin) */}
+          {product.videoUrl && (
+            <div className="w-full aspect-[4/5] bg-black overflow-hidden rounded-micro">
+              <video
+                src={product.videoUrl}
+                poster={images[0]}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
           {/* Main Full-Width First Image */}
           <div className="w-full aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro">
             <img

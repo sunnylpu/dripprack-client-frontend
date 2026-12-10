@@ -27,13 +27,16 @@ function getInitialHomeProducts() {
 }
 
 export function HomeView() {
-  const { getSection } = useStore();
+  const { getSection, config } = useStore();
   const [initialProducts] = useState(getInitialHomeProducts);
   const [products, setProducts] = useState(initialProducts);
   const [loading, setLoading] = useState(initialProducts.length === 0);
 
   // Newsletter state
   const [subscribed, setSubscribed] = useState(false);
+  const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
+  const [discountCode, setDiscountCode] = useState('DRIP10');
   const [copiedCode, setCopiedCode] = useState(false);
   const [newsletterForm, setNewsletterForm] = useState({ firstName: '', lastName: '', email: '' });
 
@@ -76,14 +79,24 @@ export function HomeView() {
     }
   };
 
-  const handleNewsletterSubmit = (e) => {
+  const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
-    if (!newsletterForm.email) return;
-    setSubscribed(true);
+    if (!newsletterForm.email?.trim()) return;
+    setSubmittingNewsletter(true);
+    setNewsletterError('');
+    try {
+      const res = await api.newsletter.subscribe(newsletterForm);
+      setDiscountCode(res?.data?.discountCode || 'DRIP10');
+      setSubscribed(true);
+    } catch (err) {
+      setNewsletterError(err?.message || 'Unable to subscribe right now. Please verify your email.');
+    } finally {
+      setSubmittingNewsletter(false);
+    }
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard?.writeText('DRIP10');
+    navigator.clipboard?.writeText(discountCode);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
   };
@@ -120,20 +133,30 @@ export function HomeView() {
           id="home_hero_video"
           className="relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[2.1/1] min-h-[75vh] md:min-h-[85vh] bg-neutral-950 overflow-hidden"
         >
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            poster={heroSec?.media?.posterUrl || "https://estudioniksen.com/cdn/shop/files/preview_images/8646ef9c189740bf93c0a2c8d9b42e80.thumbnail.0000000000_small.jpg?v=1794590101"}
-            className="w-full h-full object-cover object-center filter brightness-[0.88]"
-          >
-            <source
-              src={heroSec?.media?.videoUrl || "https://estudioniksen.com/cdn/shop/videos/c/vp/8646ef9c189740bf93c0a2c8d9b42e80/8646ef9c189740bf93c0a2c8d9b42e80.HD-1080p-7.2Mbps-101245130.mp4?v=0"}
-              type="video/mp4"
+          {heroSec?.media?.videoUrl ? (
+            <video
+              key={heroSec.media.videoUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              poster={heroSec?.media?.posterUrl || heroSec?.media?.imageUrl || undefined}
+              className="w-full h-full object-cover object-center filter brightness-[0.88]"
+            >
+              <source src={heroSec.media.videoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={
+                heroSec?.media?.posterUrl ||
+                heroSec?.media?.imageUrl ||
+                'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1800&q=85'
+              }
+              alt={heroSec?.content?.heading || 'DripRack Hero Campaign'}
+              className="w-full h-full object-cover object-center filter brightness-[0.82]"
             />
-          </video>
+          )}
 
           {/* Bottom Left Content Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10 flex flex-col justify-end p-6 md:p-12 text-white">
@@ -141,25 +164,25 @@ export function HomeView() {
               <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-micro border border-white/15">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-[10px] font-mono tracking-widest uppercase text-white/90">
-                  NEW SEASON 2026 // DROP 02 LIVE
+                  {config?.editorial?.heroEyebrow || 'NEW SEASON 2026 // DROP 02 LIVE'}
                 </span>
               </div>
 
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight font-bold uppercase leading-[0.92] text-white">
-                {heroSec?.content?.heading || "DripRack"}
+                {heroSec?.content?.heading || 'DripRack'}
               </h1>
 
               <p className="text-xs sm:text-sm font-sans font-light tracking-normal text-white/90 max-w-md leading-relaxed">
-                {heroSec?.content?.subheading || "Contemporary high-contrast streetwear. Heavyweight fleece, raw Japanese denim & tactical silhouettes."}
+                {heroSec?.content?.subheading || config?.editorial?.subheading || 'Contemporary high-contrast streetwear. Heavyweight fleece, raw Japanese denim & tactical silhouettes.'}
               </p>
 
               {/* Dual Streetwear CTAs */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
-                  to={heroSec?.cta?.link || "/shop"}
+                  to={heroSec?.cta?.link || '/shop'}
                   className="bg-white text-black text-xs font-semibold tracking-wider uppercase px-5 py-3 rounded-micro inline-flex items-center gap-2 hover:bg-neutral-200 transition-colors shadow-lg"
                 >
-                  <span>SHOP THE DROP</span>
+                  <span>{heroSec?.cta?.text || 'SHOP THE DROP'}</span>
                   <ArrowRight size={14} />
                 </Link>
 
@@ -205,14 +228,27 @@ export function HomeView() {
               </div>
             </div>
 
-            {/* Right: Tall Editorial Photograph */}
+            {/* Right: Tall Editorial Media (Video if uploaded in Admin, else Photo) */}
             <div className="lg:col-span-6 aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro">
-              <img
-                src={umaLookSec?.media?.imageUrl || "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1200&q=85"}
-                alt="Shop the Look — Uma"
-                className="w-full h-full object-cover object-top"
-                loading="lazy"
-              />
+              {umaLookSec?.media?.videoUrl ? (
+                <video
+                  key={umaLookSec.media.videoUrl}
+                  src={umaLookSec.media.videoUrl}
+                  poster={umaLookSec?.media?.posterUrl || umaLookSec?.media?.imageUrl || undefined}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <img
+                  src={umaLookSec?.media?.imageUrl || 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1200&q=85'}
+                  alt="Shop the Look — Uma"
+                  className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                />
+              )}
             </div>
           </div>
         </section>
@@ -227,20 +263,31 @@ export function HomeView() {
           id="home_projects_video"
           className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[50vh] md:min-h-[60vh] bg-niksen-border overflow-hidden"
         >
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="none"
-            poster={projectsSec?.media?.posterUrl || "https://estudioniksen.com/cdn/shop/files/preview_images/b2d6fe38e4dc417da783732b53b81bc9.thumbnail.0000000000_small.jpg?v=1793027093"}
-            className="w-full h-full object-cover object-center"
-          >
-            <source
-              src={projectsSec?.media?.videoUrl || "https://estudioniksen.com/cdn/shop/videos/c/vp/b2d6fe38e4dc417da783732b53b81bc9/b2d6fe38e4dc417da783732b53b81bc9.HD-720p-4.5Mbps-98935417.mp4?v=0"}
-              type="video/mp4"
+          {projectsSec?.media?.videoUrl ? (
+            <video
+              key={projectsSec.media.videoUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="none"
+              poster={projectsSec?.media?.posterUrl || projectsSec?.media?.imageUrl || undefined}
+              className="w-full h-full object-cover object-center"
+            >
+              <source src={projectsSec.media.videoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={
+                projectsSec?.media?.posterUrl ||
+                projectsSec?.media?.imageUrl ||
+                'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85'
+              }
+              alt={projectsSec?.content?.heading || 'DripRack Projects'}
+              className="w-full h-full object-cover object-center"
+              loading="lazy"
             />
-          </video>
+          )}
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
@@ -330,14 +377,27 @@ export function HomeView() {
       {leanaLookSec?.isActive !== false && (
         <section id="home_shop_look_leana" className="w-full px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left: Tall Editorial Photo */}
+            {/* Left: Tall Editorial Media (Video if uploaded in Admin, else Photo) */}
             <div className="lg:col-span-6 aspect-[4/5] bg-niksen-border overflow-hidden rounded-micro order-2 lg:order-1">
-              <img
-                src={leanaLookSec?.media?.imageUrl || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85"}
-                alt="Shop the Look — Léana"
-                className="w-full h-full object-cover object-top"
-                loading="lazy"
-              />
+              {leanaLookSec?.media?.videoUrl ? (
+                <video
+                  key={leanaLookSec.media.videoUrl}
+                  src={leanaLookSec.media.videoUrl}
+                  poster={leanaLookSec?.media?.posterUrl || leanaLookSec?.media?.imageUrl || undefined}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <img
+                  src={leanaLookSec?.media?.imageUrl || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85'}
+                  alt="Shop the Look — Léana"
+                  className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                />
+              )}
             </div>
 
             {/* Right: 2x2 Product Grid */}
@@ -374,12 +434,25 @@ export function HomeView() {
       {/* 11. DRIPRACK SELVEDGE DENIM BANNER */}
       {selvedgeDenimSec?.isActive !== false && (
         <section id="home_selvedge_denim" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[45vh] bg-neutral-900 overflow-hidden">
-          <img
-            src={selvedgeDenimSec?.media?.imageUrl || "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=85"}
-            alt="DripRack Selvedge Denim"
-            className="w-full h-full object-cover object-center brightness-[0.78]"
-            loading="lazy"
-          />
+          {selvedgeDenimSec?.media?.videoUrl ? (
+            <video
+              key={selvedgeDenimSec.media.videoUrl}
+              src={selvedgeDenimSec.media.videoUrl}
+              poster={selvedgeDenimSec?.media?.posterUrl || selvedgeDenimSec?.media?.imageUrl || undefined}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover object-center brightness-[0.82]"
+            />
+          ) : (
+            <img
+              src={selvedgeDenimSec?.media?.imageUrl || 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=85'}
+              alt="DripRack Selvedge Denim"
+              className="w-full h-full object-cover object-center brightness-[0.78]"
+              loading="lazy"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
               <span className="text-[10px] font-mono tracking-widest uppercase text-white/80">
@@ -407,20 +480,31 @@ export function HomeView() {
       {/* 12. DRIPRACK SOUNDS: Full-Width Studio Video Banner */}
       {soundsSec?.isActive !== false && (
         <section id="home_sounds_video" className="relative w-full aspect-[16/9] md:aspect-[2.4/1] min-h-[50vh] md:min-h-[60vh] bg-niksen-border overflow-hidden">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="none"
-            poster="https://estudioniksen.com/cdn/shop/files/preview_images/8646ef9c189740bf93c0a2c8d9b42e80.thumbnail.0000000000_small.jpg?v=1794590101"
-            className="w-full h-full object-cover object-center"
-          >
-            <source
-              src={soundsSec?.media?.videoUrl || "https://estudioniksen.com/cdn/shop/videos/c/vp/6fb1bc7d8cac42769e7ec5852b4028f7/6fb1bc7d8cac42769e7ec5852b4028f7.HD-1080p-7.2Mbps-87401521.mp4?v=0"}
-              type="video/mp4"
+          {soundsSec?.media?.videoUrl ? (
+            <video
+              key={soundsSec.media.videoUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="none"
+              poster={soundsSec?.media?.posterUrl || soundsSec?.media?.imageUrl || undefined}
+              className="w-full h-full object-cover object-center"
+            >
+              <source src={soundsSec.media.videoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={
+                soundsSec?.media?.posterUrl ||
+                soundsSec?.media?.imageUrl ||
+                'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1800&q=85'
+              }
+              alt={soundsSec?.content?.heading || 'DripRack Sounds'}
+              className="w-full h-full object-cover object-center"
+              loading="lazy"
             />
-          </video>
+          )}
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex flex-col justify-end p-6 md:p-12 text-white">
             <div className="max-w-xl space-y-2">
@@ -435,7 +519,7 @@ export function HomeView() {
               </p>
               <div className="pt-2">
                 <a
-                  href={soundsSec?.cta?.link || "https://open.spotify.com"}
+                  href={soundsSec?.cta?.link || config?.editorial?.spotifyPlaylistUrl || "https://open.spotify.com"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-white text-black text-[11px] font-semibold tracking-wider uppercase px-4 py-2 rounded-micro inline-block hover:bg-neutral-100 transition-colors"
@@ -498,15 +582,20 @@ export function HomeView() {
                       onClick={handleCopyCode}
                       className="bg-black text-white font-mono text-xs px-3 py-1 rounded-micro flex items-center gap-1.5 hover:bg-neutral-800 transition-colors"
                     >
-                      <span>DRIP10</span>
+                      <span>{discountCode}</span>
                       <span className="text-[10px] text-neutral-400">({copiedCode ? 'COPIED!' : 'CLICK TO COPY'})</span>
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleNewsletterSubmit} className="space-y-3 pt-1">
+                  {newsletterError && (
+                    <p className="text-xs font-mono text-red-600">{newsletterError}</p>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
+                      id="newsletter-first-name"
+                      name="firstName"
                       type="text"
                       required
                       placeholder="First name"
@@ -515,6 +604,8 @@ export function HomeView() {
                       className="w-full bg-transparent border-b border-niksen-black py-2 text-xs focus:outline-none placeholder:text-niksen-muted font-sans"
                     />
                     <input
+                      id="newsletter-last-name"
+                      name="lastName"
                       type="text"
                       required
                       placeholder="Last name"
@@ -525,6 +616,8 @@ export function HomeView() {
                   </div>
                   <div className="relative flex items-center pt-1">
                     <input
+                      id="newsletter-email"
+                      name="email"
                       type="email"
                       required
                       placeholder="Enter your email address"
@@ -534,9 +627,10 @@ export function HomeView() {
                     />
                     <button
                       type="submit"
-                      className="absolute right-0 text-[11px] font-semibold uppercase tracking-wider hover:opacity-60 transition-opacity bg-black text-white px-3 py-1.5 rounded-micro"
+                      disabled={submittingNewsletter}
+                      className="absolute right-0 text-[11px] font-semibold uppercase tracking-wider hover:opacity-60 transition-opacity bg-black text-white px-3 py-1.5 rounded-micro disabled:opacity-50"
                     >
-                      GET 10% OFF &rarr;
+                      {submittingNewsletter ? 'SAVING...' : 'GET 10% OFF →'}
                     </button>
                   </div>
                 </form>
@@ -546,7 +640,7 @@ export function HomeView() {
               <div className="pt-2 flex items-center gap-2 text-[11px] text-niksen-muted">
                 <span>Prefer WhatsApp updates?</span>
                 <a
-                  href="https://whatsapp.com"
+                  href={`https://wa.me/${(config?.storeInfo?.whatsappNumber || '919999999999').replace(/\D/g, '')}?text=${encodeURIComponent(config?.storeInfo?.whatsappText || "Hi DripRack, I'd like to join the VIP drop list")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-niksen-black inline-flex items-center gap-1 hover:underline"

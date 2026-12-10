@@ -1,19 +1,33 @@
 import React from 'react';
 import { Sparkles, Truck, ShieldCheck, Zap } from 'lucide-react';
+import { useStore } from '../../context/StoreContext.jsx';
+
+const CYCLIC_ICONS = [Truck, Sparkles, ShieldCheck, Zap];
 
 export function MarqueeTicker() {
-  const items = [
-    { text: 'FREE ALL-INDIA SHIPPING ABOVE ₹1,999', icon: Truck },
-    { text: 'NEW SEASONAL DROP LIVE', icon: Sparkles },
-    { text: 'CASH ON DELIVERY (COD) AVAILABLE NATIONWIDE', icon: ShieldCheck },
-    { text: 'INSTANT UPI PAYMENTS (GPAY / PHONEPE / PAYTM)', icon: Zap },
-    { text: 'ENGINEERED BETWEEN MONTREAL & SEOUL', icon: Sparkles }
-  ];
+  const { config } = useStore();
+  const freeThreshold = Number(config?.pricing?.freeShippingThresholdRupees ?? 1999).toLocaleString('en-IN');
+
+  const rawItems =
+    Array.isArray(config?.marqueeItems) && config.marqueeItems.length > 0
+      ? config.marqueeItems
+      : [
+          `FREE ALL-INDIA SHIPPING ABOVE ₹${freeThreshold}`,
+          'NEW SEASONAL DROP LIVE',
+          'CASH ON DELIVERY (COD) AVAILABLE NATIONWIDE',
+          'INSTANT UPI PAYMENTS (GPAY / PHONEPE / PAYTM)',
+          'ENGINEERED BETWEEN MONTREAL & SEOUL'
+        ];
+
+  const items = rawItems.map((entry, i) =>
+    typeof entry === 'string'
+      ? { text: entry, icon: CYCLIC_ICONS[i % CYCLIC_ICONS.length] }
+      : { text: entry.text, icon: entry.icon || CYCLIC_ICONS[i % CYCLIC_ICONS.length] }
+  );
 
   return (
     <div className="w-full bg-black text-white py-2.5 overflow-hidden border-y border-neutral-800 select-none">
       <div className="animate-marquee flex items-center gap-8 text-[11px] font-mono tracking-widest uppercase font-semibold whitespace-nowrap">
-        {/* Render repeated twice for continuous loop */}
         {[...items, ...items, ...items].map((item, idx) => {
           const Icon = item.icon;
           return (
