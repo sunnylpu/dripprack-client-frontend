@@ -16,7 +16,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
     <header className="sticky top-0 z-40 bg-niksen-white border-b border-niksen-border transition-colors h-[42px] flex items-center">
       <div className="w-full px-4 md:px-6 flex items-center justify-between">
         {/* Left Column: Navigation Links (Desktop) / Hamburger (Mobile) */}
-        <div className="flex items-center gap-5 w-1/3">
+        <div className="flex items-center gap-5 flex-1 md:w-1/3">
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -64,7 +64,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
         </div>
 
         {/* Center Column: Signature Cursive dripprack® Logo */}
-        <div className="w-1/3 flex justify-center text-center">
+        <div className="shrink-0 md:w-1/3 flex justify-center text-center px-2">
           <Link
             to="/"
             className="group flex items-baseline gap-0.5 select-none"
@@ -80,26 +80,26 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
         </div>
 
         {/* Right Column: Utility Links */}
-        <div className="flex items-center justify-end gap-4 md:gap-5 w-1/3 text-[11px] font-medium tracking-normal font-sans uppercase">
+        <div className="flex items-center justify-end gap-3 md:gap-5 flex-1 md:w-1/3 text-[11px] font-medium tracking-normal font-sans uppercase">
           {/* Search Trigger */}
           <button
             onClick={onOpenSearch}
-            className="hover:opacity-60 transition-opacity uppercase py-1"
+            className="hover:opacity-60 transition-opacity uppercase py-1 whitespace-nowrap shrink-0"
             aria-label="Search"
           >
             SEARCH
           </button>
 
           {/* Region / Currency */}
-          <span className="hidden lg:flex items-center gap-0.5 text-niksen-muted select-none font-mono">
+          <span className="hidden lg:flex items-center gap-0.5 text-niksen-muted select-none font-mono whitespace-nowrap">
             <span>IN (₹)</span>
             <ChevronDown size={10} />
           </span>
 
-          {/* Account */}
+          {/* Wishlist (Desktop top bar, also accessible in Mobile Menu) */}
           <Link
             to="/wishlist"
-            className="hover:opacity-60 transition-opacity flex items-center gap-1"
+            className="hidden md:inline-flex hover:opacity-60 transition-opacity items-center gap-1 whitespace-nowrap shrink-0"
             aria-label="Wishlist"
           >
             <span>WISHLIST</span>
@@ -107,7 +107,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
 
           <Link
             to="/account"
-            className="hidden sm:inline hover:opacity-60 transition-opacity uppercase py-1"
+            className="hidden sm:inline hover:opacity-60 transition-opacity uppercase py-1 whitespace-nowrap shrink-0"
             aria-label="Account"
           >
             {isAuthenticated ? (user?.name?.split(' ')[0] || 'ACCOUNT') : 'ACCOUNT'}
@@ -116,7 +116,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
           {/* Cart Trigger */}
           <button
             onClick={openDrawer}
-            className="hover:opacity-60 transition-opacity uppercase py-1 flex items-center gap-1 font-medium"
+            className="hover:opacity-60 transition-opacity uppercase py-1 flex items-center gap-1 font-medium whitespace-nowrap shrink-0"
             aria-label="Shopping bag"
           >
             <span>CART - {itemCount}</span>
@@ -224,6 +224,13 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
             </div>
 
             <div className="pt-4 border-t border-niksen-border space-y-2 text-[11px] uppercase">
+              <Link
+                to="/wishlist"
+                onClick={closeMobileMenu}
+                className="block py-1 text-niksen-black hover:opacity-60"
+              >
+                SAVED WISHLIST
+              </Link>
               <Link
                 to="/account"
                 onClick={closeMobileMenu}

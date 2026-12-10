@@ -9,7 +9,7 @@ import { SlidersHorizontal, ArrowLeft } from 'lucide-react';
 export function CatalogView() {
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { categories } = useStore();
+  const { categories, collections } = useStore();
 
   const [collection, setCollection] = useState(null);
   const [products, setProducts] = useState([]);
@@ -30,16 +30,24 @@ export function CatalogView() {
     async function loadCatalog() {
       try {
         if (slug) {
-          // If viewing a specific collection or category slug
-          try {
-            const colRes = await api.collections.getBySlug(slug);
-            if (isMounted && colRes?.data) {
-              setCollection(colRes.data);
-              setProducts(colRes.data.products || []);
-              return;
+          const KNOWN_CATEGORY_SLUGS = ['jackets', 'hoodies', 'shirts', 't-shirts', 'pants', 'sweatshirts'];
+          const isKnownCollection = Array.isArray(collections) && collections.some((c) => c.slug === slug);
+          const isKnownCategory =
+            KNOWN_CATEGORY_SLUGS.includes(slug) ||
+            (Array.isArray(categories) && categories.some((c) => c.slug === slug));
+
+          // Avoid firing a noisy 404 to /collections/detail/:slug when slug is a known category
+          if (!isKnownCategory || isKnownCollection) {
+            try {
+              const colRes = await api.collections.getBySlug(slug);
+              if (isMounted && colRes?.data) {
+                setCollection(colRes.data);
+                setProducts(colRes.data.products || []);
+                return;
+              }
+            } catch {
+              // If collection slug not found, fall back to searching products by category
             }
-          } catch {
-            // If collection slug not found, fall back to searching products by category
           }
 
           try {
