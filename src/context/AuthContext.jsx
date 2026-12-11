@@ -1,19 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api, setAccessToken, clearAccessToken } from '../lib/apiClient.js';
-import {
-  firebaseAuth,
-  googleProvider,
-  createPhoneRecaptcha,
-  clearPhoneRecaptcha,
-  mapFirebaseAuthError,
-  signInWithPopup,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signInWithPhoneNumber,
-  updateProfile,
-  signOut
-} from '../lib/firebase.js';
+
+let firebaseModPromise = null;
+function loadFirebase() {
+  if (!firebaseModPromise) {
+    firebaseModPromise = import('../lib/firebase.js');
+  }
+  return firebaseModPromise;
+}
 
 const AuthContext = createContext(null);
 
@@ -90,26 +84,28 @@ export function AuthProvider({ children }) {
   };
 
   const loginWithGoogle = async () => {
+    const fb = await loadFirebase();
     try {
-      const cred = await signInWithPopup(firebaseAuth, googleProvider);
+      const cred = await fb.signInWithPopup(fb.firebaseAuth, fb.googleProvider);
       return await exchangeFirebaseSession(cred.user);
     } catch (err) {
-      throw new Error(mapFirebaseAuthError(err));
+      throw new Error(fb.mapFirebaseAuthError(err));
     }
   };
 
   const loginWithFirebaseEmail = async ({ email, password, mode = 'login', name = '' }) => {
+    const fb = await loadFirebase();
     try {
       if (mode === 'register') {
-        const cred = await createUserWithEmailAndPassword(firebaseAuth, email.trim(), password);
+        const cred = await fb.createUserWithEmailAndPassword(fb.firebaseAuth, email.trim(), password);
         if (name.trim()) {
-          await updateProfile(cred.user, { displayName: name.trim() }).catch(() => {});
+          await fb.updateProfile(cred.user, { displayName: name.trim() }).catch(() => {});
         }
         return await exchangeFirebaseSession(cred.user, name);
       }
 
       try {
-        const cred = await signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
+        const cred = await fb.signInWithEmailAndPassword(fb.firebaseAuth, email.trim(), password);
         return await exchangeFirebaseSession(cred.user);
       } catch (fbErr) {
         // Fallback to local backend credentials for accounts created prior to Firebase integration
@@ -123,35 +119,38 @@ export function AuthProvider({ children }) {
         throw fbErr;
       }
     } catch (err) {
-      throw new Error(mapFirebaseAuthError(err));
+      throw new Error(fb.mapFirebaseAuthError(err));
     }
   };
 
   const sendFirebasePasswordReset = async (email) => {
+    const fb = await loadFirebase();
     try {
-      await sendPasswordResetEmail(firebaseAuth, email.trim());
+      await fb.sendPasswordResetEmail(fb.firebaseAuth, email.trim());
     } catch (err) {
-      throw new Error(mapFirebaseAuthError(err));
+      throw new Error(fb.mapFirebaseAuthError(err));
     }
   };
 
   const sendPhoneOtp = async (phoneNumber, containerId = 'recaptcha-container') => {
+    const fb = await loadFirebase();
     try {
-      const verifier = createPhoneRecaptcha(containerId);
-      return await signInWithPhoneNumber(firebaseAuth, phoneNumber, verifier);
+      const verifier = fb.createPhoneRecaptcha(containerId);
+      return await fb.signInWithPhoneNumber(fb.firebaseAuth, phoneNumber, verifier);
     } catch (err) {
-      clearPhoneRecaptcha();
-      throw new Error(mapFirebaseAuthError(err));
+      fb.clearPhoneRecaptcha();
+      throw new Error(fb.mapFirebaseAuthError(err));
     }
   };
 
   const verifyPhoneOtp = async (confirmationResult, otpCode, fullName = '') => {
+    const fb = await loadFirebase();
     try {
       const cred = await confirmationResult.confirm(otpCode.trim());
-      clearPhoneRecaptcha();
+      fb.clearPhoneRecaptcha();
       return await exchangeFirebaseSession(cred.user, fullName);
     } catch (err) {
-      throw new Error(mapFirebaseAuthError(err));
+      throw new Error(fb.mapFirebaseAuthError(err));
     }
   };
 
@@ -161,14 +160,16 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore network errors on logout
     }
-    try {
-      await signOut(firebaseAuth);
-    } catch {
-      // Ignore Firebase sign-out errors
-    } finally {
-      clearAccessToken();
-      setUser(null);
+    if (firebaseModPromise) {
+      try {
+        const fb = await loadFirebase();
+        await fb.signOut(fb.firebaseAuth);
+      } catch {
+        // Ignore Firebase sign-out errors
+      }
     }
+    clearAccessToken();
+    setUser(null);
   };
 
   return (
