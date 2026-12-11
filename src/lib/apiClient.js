@@ -122,6 +122,7 @@ export const api = {
       return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
     },
     login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+    firebaseLogin: (body) => request('/auth/customer/firebase', { method: 'POST', body: JSON.stringify(body) }),
     getSession: () => request('/auth/session', { method: 'GET', timeout: 5000 }),
     refresh: () => request('/auth/refresh', { method: 'POST', timeout: 5000 }),
     logout: () => request('/auth/logout', { method: 'POST' }),

@@ -24,8 +24,8 @@ export function CheckoutView() {
   // New address form state
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [newAddress, setNewAddress] = useState({
-    recipientName: '',
-    phone: '',
+    recipientName: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '',
+    phone: user?.phone || '',
     streetAddress1: '',
     streetAddress2: '',
     city: '',

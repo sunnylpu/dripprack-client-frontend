@@ -110,7 +110,7 @@ export function HeaderNav({ onOpenMegaMenu, onOpenSearch }) {
             className="hidden sm:inline hover:opacity-60 transition-opacity uppercase py-1 whitespace-nowrap shrink-0"
             aria-label="Account"
           >
-            {isAuthenticated ? (user?.name?.split(' ')[0] || 'ACCOUNT') : 'ACCOUNT'}
+            {isAuthenticated ? (user?.firstName || user?.name?.split(' ')[0] || 'ACCOUNT') : 'ACCOUNT'}
           </Link>
 
           {/* Cart Trigger */}
